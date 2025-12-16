@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audit Logs - Shift Management System</title>
+  <style>
+    :root {
+      --primary: #ffc773;
+      --bg: #0d1117;
+      --bg-card: #161b22;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --border: #30363d;
+      --success: #3fb950;
+      --danger: #f85149;
+      --warning: #d29922;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 32px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      color: var(--primary);
+      font-size: 32px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: var(--primary);
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    input,
+    select {
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #000;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .filter-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .data-table th {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 12px;
+      text-align: left;
+      border-bottom: 2px solid var(--border);
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .data-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table tbody tr:not(.details-row) {
+      cursor: pointer;
+    }
+
+    .data-table tbody tr:not(.details-row):hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge-create {
+      background: rgba(63, 185, 80, 0.2);
+      color: var(--success);
+    }
+
+    .badge-update {
+      background: rgba(56, 139, 253, 0.2);
+      color: #58a6ff;
+    }
+
+    .badge-delete {
+      background: rgba(248, 81, 73, 0.2);
+      color: var(--danger);
+    }
+
+    .badge-restore {
+      background: rgba(210, 153, 34, 0.2);
+      color: var(--warning);
+    }
+
+    .timestamp {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .changes-summary {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 300px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .details-row {
+      display: none;
+      background: rgba(255, 199, 115, 0.05);
+    }
+
+    .details-row.active {
+      display: table-row;
+    }
+
+    .details-content {
+      padding: 16px;
+      font-size: 13px;
+      font-family: 'Courier New', monospace;
+      line-height: 1.8;
+    }
+
+    .details-section {
+      margin-bottom: 16px;
+    }
+
+    .details-section h4 {
+      color: var(--primary);
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .json-viewer {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      color: #8b949e;
+    }
+
+    .json-key {
+      color: #79c0ff;
+    }
+
+    .json-value {
+      color: #a5d6ff;
+    }
+
+    .json-null {
+      color: #ff7b72;
+    }
+
+    .json-string {
+      color: #a5d6ff;
+    }
+
+    .json-number {
+      color: #79c0ff;
+    }
+
+    .json-boolean {
+      color: #ff7b72;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .comparison-column {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 12px;
+      border-radius: 6px;
+    }
+
+    .comparison-column h5 {
+      color: var(--primary);
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .metadata-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metadata-item {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 10px;
+      border-radius: 6px;
+    }
+
+    .metadata-label {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .metadata-value {
+      color: var(--text);
+      font-size: 13px;
+      font-family: 'Courier New', monospace;
+    }
+
+    .expand-icon {
+      display: inline-block;
+      margin-right: 8px;
+      transition: transform 0.2s;
+      font-size: 10px;
+    }
+
+    .expand-icon.expanded {
+      transform: rotate(90deg);
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pagination-info {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .pagination-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pagination-controls button {
+      padding: 8px 16px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state svg {
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+    }
+
+    .spinner {
+      border: 3px solid rgba(255, 199, 115, 0.1);
+      border-top: 3px solid var(--primary);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .arrow {
+      display: inline-block;
+      margin: 0 8px;
+      color: var(--primary);
+    }
+
+    .field-change {
+      margin-bottom: 8px;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 4px;
+    }
+
+    .field-name {
+      color: var(--primary);
+      font-weight: 600;
+      margin-right: 8px;
+    }
+
+    .old-value {
+      color: #ff7b72;
+      text-decoration: line-through;
+    }
+
+    .new-value {
+      color: #3fb950;
+    }
+
+    .btn-link {
+      background: none;
+      border: none;
+      color: #58a6ff;
+      cursor: pointer;
+      padding: 4px 8px;
+      font-size: 13px;
+      text-decoration: underline;
+    }
+
+    .btn-link:hover {
+      color: var(--primary);
+    }
+
+    .export-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .results-count {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 16px;
+      color: #58a6ff;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <a href="admin.html" class="back-link">← Back to Admin Panel</a>
+
+    <header>
+      <h1>Audit Logs</h1>
+      <p class="subtitle">Track all changes made to the system for compliance and debugging</p>
+    </header>
+
+    <!-- Filters -->
+    <div class="card">
+      <div class="card-title">Filters</div>
+
+      <div class="filter-grid">
+        <div class="form-field">
+          <label for="filterTable">Table</label>
+          <select id="filterTable">
+            <option value="">All Tables</option>
+            <option value="employees">Employees</option>
+            <option value="stores">Stores</option>
+            <option value="sections">Sections</option>
+            <option value="shifts">Shifts</option>
+            <option value="shift_assignments">Shift Assignments</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="filterAction">Action</label>
+          <select id="filterAction">
+            <option value="">All Actions</option>
+            <option value="CREATE">Create</option>
+            <option value="UPDATE">Update</option>
+            <option value="DELETE">Delete</option>
+            <option value="RESTORE">Restore</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="filterDateFrom">Date From</label>
+          <input type="date" id="filterDateFrom" />
+        </div>
+
+        <div class="form-field">
+          <label for="filterDateTo">Date To</label>
+          <input type="date" id="filterDateTo" />
+        </div>
+
+        <div class="form-field" id="userFilterField" style="display: none;">
+          <label for="filterUser">User</label>
+          <select id="filterUser">
+            <option value="">All Users</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button class="btn btn-primary" onclick="applyFilters()">Search</button>
+        <button class="btn btn-secondary" onclick="resetFilters()">Reset</button>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="card">
+      <div class="export-section">
+        <div class="results-count" id="resultsCount">No results</div>
+        <button class="btn btn-secondary" onclick="exportToCSV()">Export to CSV</button>
+      </div>
+
+      <div id="loadingState" class="loading" style="display: none;">
+        <div class="spinner"></div>
+        <div>Loading audit logs...</div>
+      </div>
+
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path
+            d="M9 12h6M9 16h6M17 21H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <div>No audit logs found</div>
+        <div style="margin-top: 8px; font-size: 13px;">Try adjusting your filters</div>
+      </div>
+
+      <div id="resultsTable" style="overflow-x: auto;"></div>
+
+      <div id="paginationControls" class="pagination" style="display: none;">
+        <div class="pagination-info" id="paginationInfo"></div>
+        <div class="pagination-controls">
+          <button class="btn btn-secondary" onclick="previousPage()" id="btnPrevPage">Previous</button>
+          <button class="btn btn-secondary" onclick="nextPage()" id="btnNextPage">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Global state
+    let auditLogs = [];
+    let currentPage = 1;
+    const pageSize = 20;
+    let totalRecords = 0;
+    let filters = {
+      table: '',
+      action: '',
+      dateFrom: '',
+      dateTo: '',
+      user: ''
+    };
+
+    // Initialize
+    async function init() {
+      console.log('[Audit Logs] Initializing...');
+
+      // Wait for Supabase to be ready
+      await new Promise(resolve => setTimeout(resolve, 300));
+
+      // Hydrate tenant and role from user session
+      try {
+        const { data: { user } } = await window.sb.auth.getUser();
+        if (user) {
+          const { data: mappings, error } = await window.sb
+            .from('user_tenants')
+            .select('tenant_id, role')
+            .eq('user_id', user.id)
+            .order('tenant_id', { ascending: true });
+
+          if (!error && mappings?.length) {
+            window.currentTenantId = mappings[0].tenant_id;
+            window.currentRole = mappings[0].role;
+          }
+        }
+      } catch (e) {
+        console.warn('[Audit Logs] Hydration error:', e);
+      }
+
+      // Check authentication
+      if (!window.currentTenantId) {
+        alert('You must be logged in to view audit logs');
+        window.location.href = 'index.html';
+        return;
+      }
+
+      // Load user dropdown if SUPERADMIN
+      if (window.currentRole === 'SUPERADMIN') {
+        document.getElementById('userFilterField').style.display = 'block';
+        await loadUsers();
+      }
+
+      // Set default date range (last 30 days)
+      const today = new Date();
+      const thirtyDaysAgo = new Date(today);
+      thirtyDaysAgo.setDate(today.getDate() - 30);
+
+      document.getElementById('filterDateFrom').value = thirtyDaysAgo.toISOString().split('T')[0];
+      document.getElementById('filterDateTo').value = today.toISOString().split('T')[0];
+
+      // Load initial data
+      await loadAuditLogs();
+    }
+
+    // Load users for filter (SUPERADMIN only)
+    async function loadUsers() {
+      try {
+        const { data, error } = await window.sb
+          .from('admin_users')
+          .select('id, full_name, email')
+          .eq('tenant_id', window.currentTenantId)
+          .order('full_name');
+
+        if (error) throw error;
+
+        const select = document.getElementById('filterUser');
+        select.innerHTML = '<option value="">All Users</option>';
+
+        data.forEach(user => {
+          const option = document.createElement('option');
+          option.value = user.id;
+          option.textContent = `${user.full_name} (${user.email})`;
+          select.appendChild(option);
+        });
+
+      } catch (err) {
+        console.error('[Audit Logs] Error loading users:', err);
+      }
+    }
+
+    // Load audit logs
+    async function loadAuditLogs() {
+      try {
+        document.getElementById('loadingState').style.display = 'block';
+        document.getElementById('emptyState').style.display = 'none';
+        document.getElementById('resultsTable').innerHTML = '';
+        document.getElementById('paginationControls').style.display = 'none';
+
+        // Build query
+        let query = window.sb
+          .from('audit_logs')
+          .select('*, admin_users!audit_logs_changed_by_fkey(full_name, email)', { count: 'exact' })
+          .eq('tenant_id', window.currentTenantId);
+
+        // Apply filters
+        if (filters.table) {
+          query = query.eq('table_name', filters.table);
+        }
+
+        if (filters.action) {
+          query = query.eq('action', filters.action);
+        }
+
+        if (filters.dateFrom) {
+          query = query.gte('changed_at', filters.dateFrom + 'T00:00:00');
+        }
+
+        if (filters.dateTo) {
+          query = query.lte('changed_at', filters.dateTo + 'T23:59:59');
+        }
+
+        if (filters.user) {
+          query = query.eq('changed_by', filters.user);
+        }
+
+        // Order by date descending
+        query = query.order('changed_at', { ascending: false });
+
+        // Pagination
+        const from = (currentPage - 1) * pageSize;
+        const to = from + pageSize - 1;
+        query = query.range(from, to);
+
+        const { data, error, count } = await query;
+
+        if (error) throw error;
+
+        auditLogs = data || [];
+        totalRecords = count || 0;
+
+        document.getElementById('loadingState').style.display = 'none';
+
+        if (auditLogs.length === 0) {
+          document.getElementById('emptyState').style.display = 'block';
+          document.getElementById('resultsCount').textContent = 'No results';
+        } else {
+          renderTable();
+          renderPagination();
+          document.getElementById('resultsCount').textContent = `Showing ${from + 1}-${Math.min(to + 1, totalRecords)} of
+        ${totalRecords} results`;
+        }
+
+      } catch (err) {
+        console.error('[Audit Logs] Error loading logs:', err);
+        document.getElementById('loadingState').style.display = 'none';
+        alert('Failed to load audit logs: ' + err.message);
+      }
+    }
+
+    // Render table
+    function renderTable() {
+      const tableHtml = `
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 20px;"></th>
+              <th>Date/Time</th>
+              <th>User</th>
+              <th>Table</th>
+              <th>Action</th>
+              <th>Record ID</th>
+              <th>Changes</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${auditLogs.map((log, index) => renderLogRow(log, index)).join('')}
+          </tbody>
+        </table>
+        `;
+
+      document.getElementById('resultsTable').innerHTML = tableHtml;
+    }
+
+    // Render single log row
+    function renderLogRow(log, index) {
+      const timestamp = new Date(log.changed_at).toLocaleString();
+      const userName = log.admin_users?.full_name || 'Unknown User';
+      const actionBadge = getActionBadge(log.action);
+      const changesSummary = getChangesSummary(log);
+
+      return `
+        <tr onclick="toggleDetails(${index})" data-row-index="${index}">
+          <td>
+            <span class="expand-icon" id="expandIcon${index}">▶</span>
+          </td>
+          <td class="timestamp">${timestamp}</td>
+          <td>${userName}</td>
+          <td>${log.table_name}</td>
+          <td>${actionBadge}</td>
+          <td style="font-family: monospace; font-size: 12px;">${log.record_id.substring(0, 8)}...</td>
+          <td>
+            <div class="changes-summary">${changesSummary}</div>
+          </td>
+        </tr>
+        <tr class="details-row" id="detailsRow${index}">
+          <td colspan="7">
+            <div class="details-content">
+              ${renderDetails(log)}
+            </div>
+          </td>
+        </tr>
+        `;
+    }
+
+    // Get action badge
+    function getActionBadge(action) {
+      const badges = {
+        'CREATE': '<span class="badge badge-create">CREATE</span>',
+        'UPDATE': '<span class="badge badge-update">UPDATE</span>',
+        'DELETE': '<span class="badge badge-delete">DELETE</span>',
+        'RESTORE': '<span class="badge badge-restore">RESTORE</span>'
+      };
+      return badges[action] || action;
+    }
+
+    // Get changes summary
+    function getChangesSummary(log) {
+      if (log.action === 'CREATE') {
+        const newValues = log.new_values || {};
+        const keys = Object.keys(newValues).filter(k => !['id', 'tenant_id', 'created_at'].includes(k));
+        return `Created with ${keys.length} fields`;
+      }
+
+      if (log.action === 'DELETE') {
+        return log.change_description || 'Record deleted';
+      }
+
+      if (log.action === 'RESTORE') {
+        return log.change_description || 'Record restored';
+      }
+
+      if (log.action === 'UPDATE') {
+        const oldValues = log.old_values || {};
+        const newValues = log.new_values || {};
+        const changedFields = Object.keys(newValues).filter(key =>
+          oldValues[key] !== newValues[key]
+        );
+
+        if (changedFields.length === 0) return 'No changes detected';
+        if (changedFields.length === 1) return `Changed: ${changedFields[0]}`;
+        return `Changed ${changedFields.length} fields: ${changedFields.slice(0, 3).join(', ')}${changedFields.length >
+          3 ? '...' : ''}`;
+      }
+
+      return 'N/A';
+    }
+
+    // Render details
+    function renderDetails(log) {
+      let html = '';
+
+      // Metadata section (IP, User Agent, etc.)
+      const hasMetadata = log.ip_address || log.user_agent;
+      if (hasMetadata) {
+        html += '<div class="details-section">
+          < h4 > Request Metadata</h4 >
+            <div class="metadata-grid">';
+
+              if (log.ip_address) {
+                html += `
+            <div class="metadata-item">
+              <div class="metadata-label">IP Address</div>
+              <div class="metadata-value">${log.ip_address}</div>
+            </div>
+            `;
+            }
+
+              if (log.user_agent) {
+                html += `
+            <div class="metadata-item">
+              <div class="metadata-label">User Agent</div>
+              <div class="metadata-value" style="word-break: break-all;">${log.user_agent}</div>
+            </div>
+            `;
+            }
+
+              html += '
+            </div>
+        </div > ';
+      }
+
+      // Description
+      if (log.change_description) {
+        html += `
+        <div class="details-section">
+          <h4>Description</h4>
+          <div>${log.change_description}</div>
+        </div>
+        `;
+      }
+
+      // Field-by-field changes for UPDATE actions
+      if (log.action === 'UPDATE' && log.old_values && log.new_values) {
+        html += '<div class="details-section">
+          < h4 > Field Changes</h4 > ';
+
+        const oldValues = log.old_values;
+        const newValues = log.new_values;
+        const allKeys = new Set([...Object.keys(oldValues), ...Object.keys(newValues)]);
+
+        allKeys.forEach(key => {
+          const oldVal = oldValues[key];
+          const newVal = newValues[key];
+
+          if (oldVal !== newVal) {
+            html += `
+          <div class="field-change">
+            <span class="field-name">${key}:</span>
+            <span class="old-value">${formatValue(oldVal)}</span>
+            <span class="arrow">→</span>
+            <span class="new-value">${formatValue(newVal)}</span>
+          </div>
+          `;
+          }
+        });
+
+        html += '
+        </div > ';
+      }
+
+      // Side-by-side comparison for UPDATE actions
+      if (log.action === 'UPDATE' && log.old_values && log.new_values) {
+        html += `
+        <div class="details-section">
+          <h4>Side-by-Side Comparison</h4>
+          <div class="comparison-grid">
+            <div class="comparison-column">
+              <h5>Old Values</h5>
+              <div class="json-viewer">${formatJSON(log.old_values)}</div>
+            </div>
+            <div class="comparison-column">
+              <h5>New Values</h5>
+              <div class="json-viewer">${formatJSON(log.new_values)}</div>
+            </div>
+          </div>
+        </div>
+        `;
+      } else {
+        // For non-UPDATE actions, show single JSON views
+        if (log.old_values) {
+          html += `
+        <div class="details-section">
+          <h4>Old Values (JSON)</h4>
+          <div class="json-viewer">${formatJSON(log.old_values)}</div>
+        </div>
+        `;
+        }
+
+        if (log.new_values) {
+          html += `
+        <div class="details-section">
+          <h4>New Values (JSON)</h4>
+          <div class="json-viewer">${formatJSON(log.new_values)}</div>
+        </div>
+        `;
+        }
+      }
+
+      return html;
+    }
+
+    // Format value
+    function formatValue(val) {
+      if (val === null || val === undefined) return '<span class="json-null">null</span>';
+      if (typeof val === 'object') return JSON.stringify(val);
+      if (typeof val === 'string' && val.length > 50) return val.substring(0, 50) + '...';
+      return String(val);
+    }
+
+    // Format JSON with enhanced syntax highlighting
+    function formatJSON(obj) {
+      const jsonString = JSON.stringify(obj, null, 2);
+
+      // Enhanced syntax highlighting
+      return jsonString
+        // Keys
+        .replace(/"([^"]+)":/g, '<span class="json-key">"$1"</span>:')
+        // String values
+        .replace(/: "([^"]*)"/g, ': <span class="json-string">"$1"</span>')
+        // Numbers
+        .replace(/: (\d+\.?\d*)/g, ': <span class="json-number">$1</span>')
+        // Booleans
+        .replace(/: (true|false)/g, ': <span class="json-boolean">$1</span>')
+        // Null values
+        .replace(/: null/g, ': <span class="json-null">null</span>')
+        // Handle string values in arrays
+        .replace(/\n(\s+)"([^"]+)"(?=,|\n)/g, '\n$1<span class="json-string">"$2"</span>');
+    }
+
+    // Toggle details
+    function toggleDetails(index) {
+      const row = document.getElementById(`detailsRow${index}`);
+      const icon = document.getElementById(`expandIcon${index}`);
+
+      if (row.classList.contains('active')) {
+        row.classList.remove('active');
+        icon.classList.remove('expanded');
+      } else {
+        row.classList.add('active');
+        icon.classList.add('expanded');
+      }
+    }
+
+    // Render pagination
+    function renderPagination() {
+      const totalPages = Math.ceil(totalRecords / pageSize);
+      const paginationInfo = `Page ${currentPage} of ${totalPages}`;
+
+      document.getElementById('paginationInfo').textContent = paginationInfo;
+      document.getElementById('btnPrevPage').disabled = currentPage === 1;
+      document.getElementById('btnNextPage').disabled = currentPage === totalPages;
+      document.getElementById('paginationControls').style.display = totalRecords > pageSize ? 'flex' : 'none';
+    }
+
+    // Apply filters
+    function applyFilters() {
+      filters.table = document.getElementById('filterTable').value;
+      filters.action = document.getElementById('filterAction').value;
+      filters.dateFrom = document.getElementById('filterDateFrom').value;
+      filters.dateTo = document.getElementById('filterDateTo').value;
+      filters.user = document.getElementById('filterUser').value;
+
+      currentPage = 1;
+      loadAuditLogs();
+    }
+
+    // Reset filters
+    function resetFilters() {
+      document.getElementById('filterTable').value = '';
+      document.getElementById('filterAction').value = '';
+
+      const today = new Date();
+      const thirtyDaysAgo = new Date(today);
+      thirtyDaysAgo.setDate(today.getDate() - 30);
+
+      document.getElementById('filterDateFrom').value = thirtyDaysAgo.toISOString().split('T')[0];
+      document.getElementById('filterDateTo').value = today.toISOString().split('T')[0];
+
+      if (window.currentRole === 'SUPERADMIN') {
+        document.getElementById('filterUser').value = '';
+      }
+
+      applyFilters();
+    }
+
+    // Pagination
+    function previousPage() {
+      if (currentPage > 1) {
+        currentPage--;
+        loadAuditLogs();
+      }
+    }
+
+    function nextPage() {
+      const totalPages = Math.ceil(totalRecords / pageSize);
+      if (currentPage < totalPages) { currentPage++; loadAuditLogs(); }
+    } // Export to CSV function exportToCSV() { if
+    (auditLogs.length === 0) { alert('No data to export'); return; } const headers = ['Date/Time', 'User', 'Table'
+      , 'Action', 'Record ID', 'Description', 'Old Values', 'New Values']; const rows = auditLogs.map(log => [
+        new Date(log.changed_at).toLocaleString(),
+        log.admin_users?.full_name || 'Unknown',
+        log.table_name,
+        log.action,
+        log.record_id,
+        log.change_description || '',
+        JSON.stringify(log.old_values || {}),
+        JSON.stringify(log.new_values || {})
+      ]);
+
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+
+    link.setAttribute('href', url);
+    link.setAttribute('download', `audit-logs-${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+          }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+
+</html>

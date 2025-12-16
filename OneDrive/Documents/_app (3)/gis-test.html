@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>GIS Test</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script>
+    const CLIENT_ID = "675653918760-o0bvr5fc3gqh40610uvl9q8bet1m22op.apps.googleusercontent.com";
+
+    function waitForGIS(maxMs = 8000) {
+      const t0 = Date.now();
+      return new Promise((res, rej) => (function tick(){
+        if (window.google?.accounts?.id) return res();
+        if (Date.now() - t0 > maxMs) return rej(new Error('GIS not loaded'));
+        setTimeout(tick, 50);
+      })());
+    }
+
+    let _inflight = false, _last = 0;
+    function promptOnce(){
+      if (_inflight) return;
+      if (Date.now()-_last < 8000) return;
+      _inflight = true; _last = Date.now();
+      google.accounts.id.prompt((n) => {
+        _inflight = false;
+        console.log('[GIS] moment', n.getMomentType?.(),
+          'notDisplayed?', n.isNotDisplayed?.(), n.getNotDisplayedReason?.(),
+          'skipped?', n.isSkippedMoment?.(), n.getSkippedReason?.());
+      });
+    }
+
+    (async () => {
+      await waitForGIS();
+      google.accounts.id.initialize({
+        client_id: CLIENT_ID,
+        callback: (resp) => {
+          console.log('TOKEN OK. email (decoded) =', JSON.parse(atob(resp.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email);
+          document.body.insertAdjacentHTML('beforeend', '<p>Token received. You are signed in.</p>');
+        },
+        auto_select: false,
+        use_fedcm_for_prompt: true,
+        itp_support: true,
+        context: 'signin'
+      });
+      promptOnce();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') promptOnce();
+      });
+    })();
+  </script>
+</head>
+<body>
+  <h1>GIS Test</h1>
+  <p>If chooser doesn’t appear, check site settings → Third-party sign-in = Allow, and sign in at mail.google.com first.</p>
+</body>
+</html>

@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Subscriptions • Shift Management</title>
+  <style>
+    :root {
+      --bg: #0b0f1a;
+      --card: #0f1526;
+      --muted: #9fb0c9;
+      --text: #e8eef9;
+      --primary: #6aa6ff;
+      --primary-2: #8ce6ff;
+      --accent: #ffc773;
+      --success: #58d68d;
+      --danger: #ff7b7b;
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --glass: rgba(255,255,255,.06);
+    }
+    
+    html {
+        height: unset !important;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text); background: radial-gradient(1200px 600px at 80% -10%, rgba(108,145,255,.25), transparent 60%),
+                radial-gradient(900px 500px at -10% 0%, rgba(73,217,255,.18), transparent 60%),
+                linear-gradient(180deg, #060a12 0%, var(--bg) 35%);
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 80px; }
+
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      padding: 10px 0 20px; border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: .4px; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; font-weight: 800;
+      color: #0a0d16; background: linear-gradient(135deg, var(--primary), var(--primary-2)); box-shadow: 0 6px 18px rgba(98,158,255,.6);
+    }
+    .nav a { color: var(--muted); text-decoration: none; margin: 0 10px; font-weight: 600; }
+    .nav a:hover { color: var(--text); }
+
+    .hero { text-align: center; padding: 40px 0 10px; }
+    .hero h1 { font-size: clamp(28px, 4vw, 44px); line-height: 1.1; margin: 0 0 14px; }
+    .hero p { margin: 0 auto; max-width: 700px; color: var(--muted); font-size: clamp(14px, 1.6vw, 18px); }
+
+    .billing-toggle { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 28px 0 8px; }
+    .switch {
+      position: relative; width: 52px; height: 30px; background: var(--glass); border: 1px solid rgba(255,255,255,.14);
+      border-radius: 999px; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255,255,255,.04);
+    }
+    .knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(180deg,#fff,#cfe3ff);
+      box-shadow: 0 4px 12px rgba(0,0,0,.35); transition: transform .25s ease; }
+    [data-billing="yearly"] .knob { transform: translateX(22px); }
+    .save-pill { color: #0b1220; background: linear-gradient(90deg, var(--accent), #ffe9b3); padding: 6px 10px; border-radius: 999px; font-weight: 800; font-size: 12px; }
+
+    .pricing { display: grid; gap: 22px; margin-top: 26px; }
+    @media (min-width: 880px) { .pricing { grid-template-columns: repeat(3, 1fr); align-items: stretch; } }
+
+    .card {
+      position: relative; border-radius: var(--radius); background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border: 1px solid rgba(255,255,255,.12); box-shadow: var(--shadow); overflow: hidden;
+    }
+    .card .inner {
+      padding: 26px 24px;
+      display: grid;
+      grid-template-rows: auto auto auto 1fr auto auto auto;
+      gap: 18px;
+      height: 100%;
+    }
+    .card.featured { background: linear-gradient(180deg, rgba(120,163,255,.12), rgba(255,255,255,.02)); border: 1px solid rgba(120,163,255,.35); }
+    .badge { position: absolute; top: 14px; right: 14px; font-size: 12px; font-weight: 700; color: #0c1120; background: linear-gradient(135deg, var(--primary), var(--primary-2)); padding: 6px 10px; border-radius: 999px; }
+
+    .plan-name { font-size: 14px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    .price { display: flex; align-items: baseline; gap: 8px; }
+    .price .amount { font-size: 40px; font-weight: 900; letter-spacing: -1px; }
+    .price .period { color: var(--muted); }
+    .desc { color: #c8d6ef; }
+
+    .features { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .features li {
+      display: grid;
+      grid-template-columns: 20px 1fr;
+      gap: 10px;
+      align-items: start;
+      color: #d6e2fb;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .features .muted { color: #9db0cf; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; cursor: pointer;
+      padding: 12px 16px; border-radius: 12px; font-weight: 800; letter-spacing: .3px; border: 1px solid rgba(255,255,255,.18);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.04)); color: var(--text); transition: transform .08s ease, filter .2s ease, box-shadow .2s ease;
+    }
+    .btn:hover { filter: brightness(1.08); box-shadow: 0 10px 22px rgba(0,0,0,.35); }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { color: #0a0e19; background: linear-gradient(135deg, var(--primary), var(--primary-2)); border-color: rgba(120,163,255,.55); }
+
+    .cta { margin-top: auto; }
+    footer { text-align: center; color: var(--muted); margin-top: 48px; font-size: 14px; }
+
+    .glow { position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: .0; transition: opacity .25s ease;
+      background: radial-gradient(320px 120px at 50% 0%, rgba(140, 230, 255, .22), rgba(0,0,0,0) 60%);
+      border: 1px solid rgba(140,230,255,.25); }
+    .card:hover .glow { opacity: .65; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .total-year { font-weight:700; color:var(--accent); margin-top:6px; }
+    .loc-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255,255,255,.2);
+      background: rgba(255,255,255,.06);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+    .loc-input {
+      width: 50px;
+      min-width: 50px;
+      text-align: center;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 16px;
+      outline: none;
+    }
+    .loc-input::-webkit-inner-spin-button,
+    .loc-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .loc-input[type=number] {
+      -moz-appearance: textfield;
+    }
+    .btn-loc {
+      border: none;
+      background: rgba(255,255,255,.08);
+      color: var(--text);
+      font-weight: 900;
+      font-size: 18px;
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, transform 0.1s ease;
+      flex-shrink: 0;
+    }
+    .btn-loc:hover {
+      background: rgba(255,255,255,.14);
+    }
+    .btn-loc:active {
+      transform: scale(0.95);
+    }
+    
+    html {
+  overflow-y: scroll;
+}
+
+header {
+  min-height: 56px;
+  contain: layout style;
+}
+
+.container {
+  min-height: calc(100vh - 56px);
+}
+  </style>
+  <link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+  <div class="container" id="page" data-billing="monthly">
+    <header class="appbar">
+      <a class="brand" href="pricing.html">
+        <div class="brand-mark">RS</div>
+        Shift Management
+      </a>
+      <nav class="nav">
+        <a href="home.html">Home</a>
+        <a href="login.html">Login</a>
+        <a href="admin.html">Admin</a>
+        <a href="section.html">Section Master</a>
+        <a href="pricing.html">Pricing</a>
+      </nav>
+<div class="auth-chip" id="auth-chip" hidden title="Not signed in">
+  <span class="avatar">
+    <span id="auth-avatar">U</span>
+    <span class="status" aria-hidden="true"></span>
+  </span>
+  <span class="auth-name" id="auth-name">User</span>
+  <button class="auth-logout-btn" id="auth-logout-btn" type="button" title="Log out">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+      <polyline points="16 17 21 12 16 7"></polyline>
+      <line x1="21" y1="12" x2="9" y2="12"></line>
+    </svg>
+  </button>
+</div>
+</header>
+
+    <section class="hero" id="pricing">
+      <h1>Simple pricing for teams that run on time.</h1>
+      <p>Powerful scheduling, smart shift swaps, payroll-ready exports, and real-time attendance—built for restaurants of every size.</p>
+
+      <div class="billing-toggle" aria-label="Billing frequency selector">
+        <span>Monthly</span>
+        <button id="billingSwitch" class="switch" role="switch" aria-checked="false"><span class="knob"></span></button>
+        <span>Yearly</span>
+        <span class="save-pill">Save 20%</span>
+      </div>
+    </section>
+
+    <section class="pricing">
+      <!-- Starter -->
+      <article class="card">
+        <div class="glow"></div>
+        <div class="inner">
+          <div class="plan-name">Starter</div>
+          <div class="price">
+            <div class="amount" data-price-monthly>₹799</div>
+            <div class="amount" data-price-yearly style="display:none">₹639</div>
+            <span class="period" data-period-monthly>/mo</span>
+            <span class="period" data-period-yearly style="display:none">/mo</span>
+          </div>
+          <p class="desc">Everything you need for a single outlet getting started with digital rosters.</p>
+          <ul class="features"><li>Up to 20 employees</li><li>Shift templates</li><li>Basic attendance</li></ul>
+          <div style="margin-top:4px">Locations:
+            <div class="loc-picker" data-plan="starter">
+              <button type="button" class="btn-loc dec">−</button>
+              <input type="number" min="1" value="1" class="loc-input"/>
+              <button type="button" class="btn-loc inc">+</button>
+            </div>
+          </div>
+          <div class="total-year" data-total="starter">Total: ₹799/mo</div>
+          <div class="cta"><a class="btn" data-subscribe="starter" href="#">Choose Starter</a></div>
+        </div>
+      </article>
+
+      <!-- Pro -->
+      <article class="card featured">
+        <div class="badge">Most Popular</div>
+        <div class="glow"></div>
+        <div class="inner">
+          <div class="plan-name">Pro</div>
+          <div class="price">
+            <div class="amount" data-price-monthly>₹1,499</div>
+            <div class="amount" data-price-yearly style="display:none">₹1,199</div>
+            <span class="period" data-period-monthly>/mo</span>
+            <span class="period" data-period-yearly style="display:none">/mo</span>
+          </div>
+          <p class="desc">For growing teams with advanced scheduling, approvals, payroll exports.</p>
+          <ul class="features"><li>Unlimited employees</li><li>Shift swap approvals</li><li>GPS attendance</li></ul>
+          <div style="margin-top:4px">Locations:
+            <div class="loc-picker" data-plan="pro">
+              <button type="button" class="btn-loc dec">−</button>
+              <input type="number" min="1" value="1" class="loc-input"/>
+              <button type="button" class="btn-loc inc">+</button>
+            </div>
+          </div>
+          <div class="total-year" data-total="pro">Total: ₹1,499/mo</div>
+          <div class="cta"><a class="btn btn-primary" data-subscribe="pro" href="#">Choose Pro</a></div>
+        </div>
+      </article>
+
+      <!-- Enterprise -->
+      <article class="card">
+        <div class="glow"></div>
+        <div class="inner">
+          <div class="plan-name">Enterprise</div>
+          <div class="price"><div class="amount">Custom</div><span class="period"></span></div>
+          <p class="desc">For chains needing SSO, SLA, and advanced compliance.</p>
+          <ul class="features"><li>SSO</li><li>Custom roles</li><li>Dedicated manager</li></ul>
+          <div style="margin-top:4px; visibility: hidden;">Locations:
+            <div class="loc-picker">
+              <button type="button" class="btn-loc dec">−</button>
+              <input type="number" min="1" value="1" class="loc-input"/>
+              <button type="button" class="btn-loc inc">+</button>
+            </div>
+          </div>
+          <div class="total-year" style="visibility: hidden;">Placeholder</div>
+          <div class="cta"><a class="btn" data-subscribe="enterprise" href="#">Contact Sales</a></div>
+        </div>
+      </article>
+    </section>
+
+    <footer>Prices are in INR and exclude taxes.</footer>
+  </div>
+  
+    <script type="module" src="app.js"></script>
+
+  <!-- Existing pricing functionality script -->
+  <script>
+// Replace the existing pricing page JavaScript with this updated version
+// This modifies the button click handlers to redirect to signup instead of checkout
+
+(function(){
+    const page = document.getElementById('page');
+    const switchEl = document.getElementById('billingSwitch');
+
+    const PRICE = {
+      starter:{ monthly:{base:799,addon:399}, yearly:{base:639,addon:319,totalBase:7668,totalAddon:3828}},
+      pro:{ monthly:{base:1499,addon:699}, yearly:{base:1199,addon:559,totalBase:14388,totalAddon:6708}}
+    };
+
+    function isYearly(){return page.getAttribute('data-billing')==='yearly';}
+    function updateVisiblePrices(){
+      const yearly=isYearly();
+      document.querySelectorAll('[data-price-monthly]').forEach(el=>el.style.display=yearly?'none':'block');
+      document.querySelectorAll('[data-price-yearly]').forEach(el=>el.style.display=yearly?'block':'none');
+      switchEl.setAttribute('aria-checked', yearly?'true':'false');
+    }
+    function calcTotal(plan,locs){
+      const n=Math.max(1,locs|0);
+      const cfg=PRICE[plan];
+      if(!isYearly()){
+        const amt=cfg.monthly.base+cfg.monthly.addon*(n-1);
+        return {label:`₹${amt}/mo`};
+      }else{
+        const perMo=cfg.yearly.base+cfg.yearly.addon*(n-1);
+        const perYear=cfg.yearly.totalBase+cfg.yearly.totalAddon*(n-1);
+        return {label:`₹${perMo}/mo`, yearly:`Total: ₹${perYear}/year`};
+      }
+    }
+    function refreshTotals(){
+      ['starter','pro'].forEach(plan=>{
+        const box=document.querySelector(`.loc-picker[data-plan="${plan}"]`);
+        const locs=parseInt(box.querySelector('.loc-input').value||'1',10);
+        const out=calcTotal(plan,locs);
+        const totalEl=document.querySelector(`[data-total="${plan}"]`);
+        if(isYearly()) totalEl.textContent=out.yearly; else totalEl.textContent=`Total: ${out.label}`;
+      });
+    }
+
+    switchEl.addEventListener('click',()=>{
+      page.setAttribute('data-billing',isYearly()?'monthly':'yearly');
+      updateVisiblePrices();
+      refreshTotals();
+    });
+
+    document.querySelectorAll('.loc-picker').forEach(p=>{
+      const input=p.querySelector('.loc-input');
+      p.querySelector('.inc').addEventListener('click',()=>{input.value=parseInt(input.value)+1;refreshTotals();});
+      p.querySelector('.dec').addEventListener('click',()=>{input.value=Math.max(1,parseInt(input.value)-1);refreshTotals();});
+      input.addEventListener('input',refreshTotals);
+    });
+
+    // UPDATED: Redirect to signup page instead of checkout
+    document.querySelectorAll('[data-subscribe]').forEach(btn=>{
+      btn.addEventListener('click',(e)=>{
+        e.preventDefault();
+        const plan=btn.getAttribute('data-subscribe');
+        const billing=isYearly()?'yearly':'monthly';
+        let locs=1;
+        const picker=document.querySelector(`.loc-picker[data-plan="${plan}"]`);
+        if(picker) locs=Math.max(1, parseInt(picker.querySelector('.loc-input').value||'1',10));
+        
+        // Redirect to checkout page with plan details
+        window.location.href=`checkout.html?plan=${plan}&billing=${billing}&locations=${locs}`;
+      });
+    });
+
+    updateVisiblePrices();
+    refreshTotals();
+  })();
+  </script>
+
+  <!-- NEW: Role-based navigation script for pricing page -->
+  <script>
+(function initPricingNavigation() {
+  console.log('[PRICING-NAV] Initializing pricing page navigation...');
+
+  // Unified navigation update function that works with both CSS classes and inline styles
+  function updateNavigationForRole() {
+    // Try to get role from multiple sources with priority order
+    const role = window.currentRole || 
+                 window.currentUserRole ||
+                 sessionStorage.getItem('userRole') || 
+                 localStorage.getItem('userRole') ||
+                 null;
+    
+    // Get navigation links
+    const loginLink = document.querySelector('nav a[href="login.html"]');
+    const adminLink = document.querySelector('nav a[href="admin.html"]');
+    const sectionLink = document.querySelector('nav a[href="section.html"]');
+    
+    console.log('[PRICING-NAV] Updating navigation for role:', role || 'LOGGED_OUT');
+    console.log('[PRICING-NAV] Found links:', {
+      login: !!loginLink,
+      admin: !!adminLink, 
+      section: !!sectionLink
+    });
+    
+    // Helper function to show/hide links (handles both CSS classes and inline styles)
+    const showLink = (link, show) => {
+      if (!link) return;
+      
+      if (show) {
+        // Show the link using multiple methods to ensure visibility
+        link.style.display = ''; // Clear inline display:none
+        link.classList.add('show'); // Add CSS class for theme.css rules
+        link.style.opacity = '1'; // Ensure opacity is set
+        link.style.visibility = 'visible'; // Ensure visibility
+      } else {
+        // Hide the link
+        link.style.display = 'none'; // Force hide with inline style
+        link.classList.remove('show'); // Remove CSS class
+      }
+    };
+    
+    // Apply role-based visibility rules
+    switch (role) {
+      case 'SECTION_MASTER':
+        console.log('[PRICING-NAV] Applying SECTION_MASTER rules');
+        showLink(loginLink, true);
+        showLink(adminLink, false);
+        showLink(sectionLink, true);
+        break;
+        
+      case 'ADMIN':
+      case 'SUPERADMIN':
+        console.log('[PRICING-NAV] Applying ADMIN/SUPERADMIN rules');
+        showLink(loginLink, true);
+        showLink(adminLink, true);
+        showLink(sectionLink, true);
+        break;
+        
+      case null:
+      case undefined:
+      case '':
+      default:
+        console.log('[PRICING-NAV] Applying LOGGED_OUT rules');
+        showLink(loginLink, true);
+        showLink(adminLink, false);
+        showLink(sectionLink, false);
+        break;
+    }
+  }
+
+  // Function to wait for role to be available
+  function waitForRole(maxAttempts = 50) {
+    let attempts = 0;
+    
+    const checkRole = () => {
+      attempts++;
+      const role = window.currentRole || 
+                   window.currentUserRole ||
+                   sessionStorage.getItem('userRole') || 
+                   localStorage.getItem('userRole');
+      
+      if (role) {
+        console.log('[PRICING-NAV] Role found after', attempts, 'attempts:', role);
+        updateNavigationForRole();
+        return;
+      }
+      
+      if (attempts < maxAttempts) {
+        setTimeout(checkRole, 100); // Check every 100ms
+      } else {
+        console.log('[PRICING-NAV] Max attempts reached, applying default navigation');
+        updateNavigationForRole(); // Apply default (logged out) navigation
+      }
+    };
+    
+    checkRole();
+  }
+
+  // Check if we have Supabase client and current user info available
+  function checkAuthStatus() {
+    if (window.sb && window.currentTenantId && window.currentRole) {
+      console.log('[PRICING-NAV] Auth status available, updating navigation');
+      updateNavigationForRole();
+    } else {
+      console.log('[PRICING-NAV] Auth status not ready, waiting for role...');
+      waitForRole();
+    }
+  }
+
+  // Run immediately
+  updateNavigationForRole();
+
+  // Run on page load
+  document.addEventListener('DOMContentLoaded', () => {
+    console.log('[PRICING-NAV] DOM loaded, checking auth status');
+    setTimeout(checkAuthStatus, 100);
+  });
+
+  // Also run when window gains focus (if user logged in another tab)
+  window.addEventListener('focus', () => {
+    console.log('[PRICING-NAV] Window focused, updating navigation');
+    updateNavigationForRole();
+  });
+
+  // Listen for custom events that might signal role changes
+  window.addEventListener('roleUpdated', updateNavigationForRole);
+  window.addEventListener('authStateChanged', updateNavigationForRole);
+
+  // Periodic check for role changes (as fallback)
+  let lastKnownRole = null;
+  setInterval(() => {
+    const currentRole = window.currentRole || 
+                       window.currentUserRole ||
+                       sessionStorage.getItem('userRole') || 
+                       localStorage.getItem('userRole') ||
+                       null;
+    
+    if (currentRole !== lastKnownRole) {
+      console.log('[PRICING-NAV] Role changed from', lastKnownRole, 'to', currentRole);
+      lastKnownRole = currentRole;
+      updateNavigationForRole();
+    }
+  }, 1000); // Check every second
+
+  // Make function available globally for debugging
+  window.updatePricingNavigation = updateNavigationForRole;
+  
+  console.log('[PRICING-NAV] Pricing navigation initialization complete');
+})();
+  </script>
+</body>
+</html>

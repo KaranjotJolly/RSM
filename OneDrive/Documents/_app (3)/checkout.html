@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Checkout • Shift Management</title>
+  <link rel="stylesheet" href="theme.css" />
+  <style>
+  html {
+      height: unset !important;
+  }
+    .signup-container {
+        max-width: 800px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 26px;
+    }
+    
+    .plan-summary {
+      background: linear-gradient(135deg, rgba(106, 166, 255, 0.1), rgba(140, 230, 255, 0.05));
+      border: 1px solid rgba(106, 166, 255, 0.3);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    
+    .plan-details {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    
+    .plan-info h3 {
+      margin: 0 0 8px 0;
+      color: var(--primary);
+      font-size: 18px;
+    }
+    
+    .plan-info p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    
+    .plan-price {
+      text-align: right;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    
+    .form-section {
+      margin-bottom: 32px;
+    }
+    
+    .form-section h3 {
+      margin: 0 0 16px 0;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+    }
+    
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    
+    @media (max-width: 640px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      
+      .plan-details {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .plan-price {
+        text-align: center;
+      }
+    }
+    
+    .field {
+      margin-bottom: 16px;
+    }
+    
+    .approval-notice {
+      background: rgba(255, 199, 115, 0.1);
+      border: 1px solid rgba(255, 199, 115, 0.3);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    
+    .approval-notice h4 {
+      margin: 0 0 12px 0;
+      color: var(--accent);
+      font-size: 16px;
+    }
+    
+    .approval-notice p {
+      margin: 0;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    
+    .btn-back {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text);
+    }
+    
+    .loading-state {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top: 2px solid var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body class="page-checkout">
+  <div class="container">
+    <header class="appbar">
+      <a class="brand" href="home.html">
+        <div class="brand-mark">RS</div>
+        Shift Management
+      </a>
+      <nav class="nav">
+        <a href="home.html">Home</a>
+        <a href="login.html">Login</a>
+        <a href="admin.html">Admin</a>
+        <a href="section.html">Section Master</a>
+        <a href="pricing.html">Pricing</a>
+      </nav>
+<div class="auth-chip" id="auth-chip" hidden title="Not signed in">
+  <span class="avatar">
+    <span id="auth-avatar">U</span>
+    <span class="status" aria-hidden="true"></span>
+  </span>
+  <span class="auth-name" id="auth-name">User</span>
+  <button class="auth-logout-btn" id="auth-logout-btn" type="button" title="Log out">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+      <polyline points="16 17 21 12 16 7"></polyline>
+      <line x1="21" y1="12" x2="9" y2="12"></line>
+    </svg>
+  </button>
+</div>
+</header>
+
+    <main class="main">
+      <div class="signup-container">
+        <!-- Plan Summary -->
+        <section class="card">
+          <div class="inner">
+            <div class="title">Selected Plan</div>
+            <div class="plan-summary">
+              <div class="plan-details">
+                <div class="plan-info">
+                  <h3 id="selected-plan-name">Loading...</h3>
+                  <p id="selected-plan-features">Loading plan details...</p>
+                </div>
+                <div class="plan-price" id="selected-plan-price">
+                  Loading...
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Approval Notice -->
+        <section class="card">
+          <div class="inner">
+            <div class="approval-notice">
+              <h4>Account Approval Process</h4>
+              <p>Your account will be reviewed and approved by our team within 24-48 hours. You'll receive an email confirmation once your account is ready to use.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sign Up Form -->
+        <section class="card">
+          <div class="inner">
+            <div class="title">Create Your Account</div>
+            
+            <form id="checkout-form">
+              <!-- Business Information -->
+              <div class="form-section">
+                <h3>Business Information</h3>
+                
+                <div class="field">
+                  <label for="restaurant-name">Restaurant/Business Name *</label>
+                  <input type="text" id="restaurant-name" name="restaurant_name" required 
+                         placeholder="e.g., Back to Source Cafe" />
+                </div>
+                
+                <div class="form-row">
+                  <div class="field">
+                    <label for="business-type">Business Type</label>
+                    <select id="business-type" name="business_type">
+                      <option value="">Select type</option>
+                      <option value="restaurant">Restaurant</option>
+                      <option value="cafe">Cafe</option>
+                      <option value="fast-food">Fast Food</option>
+                      <option value="fine-dining">Fine Dining</option>
+                      <option value="cloud-kitchen">Cloud Kitchen</option>
+                      <option value="catering">Catering</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                  
+                  <div class="field">
+                    <label for="num-locations">Number of Locations</label>
+                    <input type="number" id="num-locations" name="num_locations" min="1" max="50" 
+                           placeholder="1" />
+                  </div>
+                </div>
+                
+                <div class="field">
+                  <label for="business-address">Primary Business Address</label>
+                  <textarea id="business-address" name="business_address" rows="3" 
+                            placeholder="Full address including city, state, PIN"></textarea>
+                </div>
+              </div>
+
+              <!-- Contact Person -->
+              <div class="form-section">
+                <h3>Primary Contact</h3>
+                
+                <div class="form-row">
+                  <div class="field">
+                    <label for="contact-name">Full Name *</label>
+                    <input type="text" id="contact-name" name="contact_name" required 
+                           placeholder="Your full name" />
+                  </div>
+                  
+                  <div class="field">
+                    <label for="contact-designation">Designation</label>
+                    <input type="text" id="contact-designation" name="contact_designation" 
+                           placeholder="e.g., Owner, Manager" />
+                  </div>
+                </div>
+                
+                <div class="form-row">
+                  <div class="field">
+                    <label for="contact-email">Email Address *</label>
+                    <input type="email" id="contact-email" name="contact_email" required 
+                           placeholder="your@email.com" />
+                  </div>
+                  
+                  <div class="field">
+                    <label for="contact-phone">Phone Number *</label>
+                    <input type="tel" id="contact-phone" name="contact_phone" required 
+                           placeholder="+91 9876543210" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Additional Information -->
+              <div class="form-section">
+                <h3>Additional Information</h3>
+                
+                <div class="form-row">
+                  <div class="field">
+                    <label for="num-employees">Approximate Number of Employees</label>
+                    <select id="num-employees" name="num_employees">
+                      <option value="">Select range</option>
+                      <option value="1-10">1-10</option>
+                      <option value="11-25">11-25</option>
+                      <option value="26-50">26-50</option>
+                      <option value="51-100">51-100</option>
+                      <option value="100+">100+</option>
+                    </select>
+                  </div>
+                  
+                  <div class="field">
+                    <label for="current-system">Current Shift Management System</label>
+                    <select id="current-system" name="current_system">
+                      <option value="">Select current system</option>
+                      <option value="manual">Manual/Paper-based</option>
+                      <option value="excel">Excel/Spreadsheets</option>
+                      <option value="other-software">Other Software</option>
+                      <option value="none">No formal system</option>
+                    </select>
+                  </div>
+                </div>
+                
+                <div class="field">
+                  <label for="special-requirements">Special Requirements or Notes</label>
+                  <textarea id="special-requirements" name="special_requirements" rows="3" 
+                            placeholder="Any specific needs, integrations, or questions you have..."></textarea>
+                </div>
+              </div>
+
+              <!-- Submit Section -->
+              <div class="btn-group">
+                <button type="button" class="btn btn-back" onclick="goBack()">
+                  ← Back to Pricing
+                </button>
+                <button type="submit" class="btn btn-primary" id="submit-btn">
+                  Submit Application
+                </button>
+              </div>
+              
+              <div class="loading-state" id="loading-state">
+                <div class="spinner"></div>
+                <span>Submitting your application...</span>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>© Your Company</footer>
+  </div>
+
+  <!-- Include the main app.js for role-based navigation -->
+  <script type="module" src="app.js"></script>
+  
+<!-- Replace the existing script section with this: -->
+<script type="module">
+  // Wait for app.js to load and define the Supabase client
+function waitForSupabase() {
+  return new Promise((resolve) => {
+    const checkSupabase = () => {
+      if (window.sb) {            // ✅ only check for the client
+        resolve();
+      } else {
+        setTimeout(checkSupabase, 100);
+      }
+    };
+    checkSupabase();
+  });
+}
+
+  // Get URL parameters
+  const urlParams = new URLSearchParams(window.location.search);
+  const selectedPlan = urlParams.get('plan') || 'pro';
+  const selectedBilling = urlParams.get('billing') || 'monthly';
+  const selectedLocations = parseInt(urlParams.get('locations') || '1');
+
+  // Plan configurations
+  const PLANS = {
+    starter: {
+      name: 'Starter',
+      monthly: { base: 799, addon: 399 },
+      yearly: { base: 639, addon: 319 },
+      features: 'Up to 20 employees, Shift templates, Basic attendance'
+    },
+    pro: {
+      name: 'Pro',
+      monthly: { base: 1499, addon: 699 },
+      yearly: { base: 1199, addon: 559 },
+      features: 'Unlimited employees, Shift swap approvals, GPS attendance'
+    },
+    enterprise: {
+      name: 'Enterprise',
+      price: 'Custom',
+      features: 'SSO, Custom roles, Dedicated manager'
+    }
+  };
+
+  // Display selected plan details
+  function displayPlanSummary() {
+    const plan = PLANS[selectedPlan];
+    const planNameEl = document.getElementById('selected-plan-name');
+    const planFeaturesEl = document.getElementById('selected-plan-features');
+    const planPriceEl = document.getElementById('selected-plan-price');
+
+    if (!plan) {
+      planNameEl.textContent = 'Unknown Plan';
+      planFeaturesEl.textContent = 'Please go back and select a valid plan.';
+      planPriceEl.textContent = '—';
+      return;
+    }
+
+    planNameEl.textContent = plan.name;
+    planFeaturesEl.textContent = plan.features;
+
+    if (plan.name === 'Enterprise') {
+      planPriceEl.textContent = 'Custom Pricing';
+    } else {
+      const pricing = plan[selectedBilling];
+      const totalPrice = pricing.base + (pricing.addon * Math.max(0, selectedLocations - 1));
+      const period = selectedBilling === 'yearly' ? '/mo (billed yearly)' : '/mo';
+      
+      planPriceEl.textContent = `₹${totalPrice}${period}`;
+      
+      if (selectedLocations > 1) {
+        planFeaturesEl.textContent += ` • ${selectedLocations} locations`;
+      }
+    }
+
+    // Pre-fill number of locations
+    document.getElementById('num-locations').value = selectedLocations;
+  }
+
+  // Form submission
+document.getElementById('checkout-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const submitBtn = document.getElementById('submit-btn');
+  const loadingState = document.getElementById('loading-state');
+
+  // Show loading state
+  submitBtn.style.display = 'none';
+  loadingState.style.display = 'flex';
+
+  try {
+    // Wait for Supabase to be available
+    await waitForSupabase();
+
+    // Collect form data
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData.entries());
+
+    // Validate required fields
+    const requiredFields = ['restaurant_name', 'contact_name', 'contact_email', 'contact_phone'];
+    const missing = requiredFields.filter(field => !data[field] || !String(data[field]).trim());
+    if (missing.length > 0) {
+      throw new Error(`Please fill in all required fields: ${missing.join(', ').replace(/_/g, ' ')}`);
+    }
+
+    // Add plan details
+    data.selected_plan = selectedPlan;
+    data.selected_billing = selectedBilling;
+    data.selected_locations = selectedLocations;
+    data.submission_date = new Date().toISOString();
+
+    // Calculate pricing for display
+    if (PLANS[selectedPlan] && selectedPlan !== 'enterprise') {
+      const pricing = PLANS[selectedPlan][selectedBilling];
+      data.calculated_price = pricing.base + (pricing.addon * Math.max(0, selectedLocations - 1));
+    }
+
+    console.log('Submitting application:', data);
+
+    // Submit via Supabase Edge Function
+    const { data: result, error } = await window.sb.functions.invoke('send-signup-application', {
+      body: data
+    });
+
+    // Transport / non-2xx from function
+    if (error) {
+      console.error('[FUNCTION ERROR]', error);
+      throw new Error(`Submission failed: ${error.message || 'Edge Function error'}`);
+    }
+
+    // Empty or malformed response
+    if (!result) {
+      throw new Error('Empty response from server.');
+    }
+
+    // Provider (Resend) error path we intentionally surface from the function
+    if (result.success === false) {
+      const detail = typeof result.provider_error === 'string'
+        ? result.provider_error
+        : JSON.stringify(result.provider_error, null, 2);
+
+      console.error('[PROVIDER ERROR]', result);
+      throw new Error(`Email provider error (status=${result.status}${result.stage ? `, stage=${result.stage}` : ''}):\n${detail}`);
+    }
+
+    // Success
+    if (result && result.success) {
+      showSuccessMessage();
+      return; // success replaces the content; no need to restore button
+    }
+
+    // Fallback
+    throw new Error(result?.error || 'Unknown error occurred');
+
+  } catch (err) {
+    console.error('Signup submission error:', err);
+    alert(`Application submission failed: ${err.message}\n\nPlease try again or contact support at payroll.infinitysolutions@gmail.com`);
+    // Restore form
+    submitBtn.style.display = '';
+    loadingState.style.display = 'none';
+  }
+});
+
+  // Show success message
+  function showSuccessMessage() {
+    document.querySelector('.signup-container').innerHTML = `
+      <section class="card">
+        <div class="inner" style="text-align: center; padding: 40px 24px;">
+          <div style="width: 64px; height: 64px; margin: 0 auto 24px; background: linear-gradient(135deg, var(--success), #6ee7a8); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20,6 9,17 4,12"></polyline>
+            </svg>
+          </div>
+          <h1 style="margin: 0 0 16px 0; color: var(--success);">Application Submitted!</h1>
+          <p style="margin: 0 0 24px 0; color: var(--muted); max-width: 400px; margin-left: auto; margin-right: auto;">
+            Thank you for your interest in our shift management system. We've received your application and will review it within 24-48 hours.
+          </p>
+          <div style="background: rgba(88, 214, 141, 0.1); border: 1px solid rgba(88, 214, 141, 0.3); border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+            <h4 style="margin: 0 0 8px 0; color: var(--success);">What's Next?</h4>
+            <ul style="margin: 0; text-align: left; color: var(--text);">
+              <li>Our team will review your application</li>
+              <li>You'll receive a confirmation email within 24-48 hours</li>
+              <li>Once approved, we'll send you login credentials and setup instructions</li>
+              <li>A dedicated team member will help you get started</li>
+            </ul>
+          </div>
+          <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <a href="home.html" class="btn">← Back to Home</a>
+            <a href="pricing.html" class="btn btn-primary">View Other Plans</a>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  // Back to pricing
+  function goBack() {
+    window.history.back();
+  }
+  
+  // Make goBack available globally
+  window.goBack = goBack;
+
+  // Initialize when DOM is ready
+  document.addEventListener('DOMContentLoaded', () => {
+    displayPlanSummary();
+  });
+
+  // Also run displayPlanSummary immediately if DOM is already ready
+  if (document.readyState !== 'loading') {
+    displayPlanSummary();
+  }
+</script>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Home • Shift Management</title>
+  <link rel="stylesheet" href="theme.css" />
+  <style>
+    html {
+        height: unset !important;
+    }
+  </style>
+</head>
+<body class="page-home">
+  <div class="container">
+    <header class="appbar">
+      <a class="brand" href="home.html">
+        <div class="brand-mark">RS</div>
+        Shift Management
+      </a>
+      <nav class="nav">
+        <a href="home.html">Home</a>
+        <a href="login.html">Login</a>
+        <a href="admin.html">Admin</a>
+        <a href="section.html">Section Master</a>
+        <a href="pricing.html">Pricing</a>
+      </nav>
+<div class="auth-chip" id="auth-chip" hidden title="Not signed in">
+  <span class="avatar">
+    <span id="auth-avatar">U</span>
+    <span class="status" aria-hidden="true"></span>
+  </span>
+  <span class="auth-name" id="auth-name">User</span>
+  <button class="auth-logout-btn" id="auth-logout-btn" type="button" title="Log out">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+      <polyline points="16 17 21 12 16 7"></polyline>
+      <line x1="21" y1="12" x2="9" y2="12"></line>
+    </svg>
+  </button>
+</div>
+</header>
+
+    <main class="main">
+      <!-- Hero -->
+      <section class="card">
+        <div class="inner">
+          <div class="title">Welcome</div>
+          <h1 style="margin:0">Run smarter shifts.</h1>
+          <p class="helper" style="max-width:60ch">
+            Plan weekly rosters, visualize monthly coverage, and manage stores, sections, and employees — all in one place.
+          </p>
+        </div>
+      </section>
+
+      <!-- Highlights -->
+      <section class="card">
+        <div class="inner">
+          <div class="title">Highlights</div>
+          <div class="row cols-3">
+            <div class="notice">
+              <strong>Weekly planning</strong><br/>
+              Assign shifts to your team with an intuitive grid.
+            </div>
+            <div class="notice">
+              <strong>Monthly views</strong><br/>
+              See coverage across the month at a glance.
+            </div>
+            <div class="notice">
+              <strong>Admin control</strong><br/>
+              Manage stores, sections, employees, and shifts.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Role tips -->
+      <section class="card">
+  <div class="inner">
+    <div style="margin-top:2rem; padding:1.5rem; border:2px solid var(--accent); border-radius:12px; text-align:center; background:var(--bg-alt)">
+      <h2 style="margin:0 0 1rem">New here?</h2>
+      <p style="margin:0 0 1rem">Create your free account and start managing shifts today.</p>
+      <a class="btn btn-primary" style="font-size:1.1rem; padding:0.8rem 2rem" href="pricing.html">Sign Up Now</a>
+    </div>
+  </div>
+      </section>
+    </main>
+
+    <footer>© Your Company</footer>
+  </div>
+
+  <!-- Keep the same JS as other pages so global auth/role logic applies -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>

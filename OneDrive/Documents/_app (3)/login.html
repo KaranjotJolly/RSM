@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login • Shift Management</title>
+  <link rel="stylesheet" href="theme.css" />
+  <style>
+        /*.hidden { display: none; }*/
+  </style>
+
+
+
+</head>
+<body class="page-login">
+  <div class="container">
+    <header class="appbar">
+      <a class="brand" href="login.html">
+        <div class="brand-mark">RS</div>
+        Shift Management
+      </a>
+      <nav class="nav">
+        <a href="home.html">Home</a>
+        <a href="login.html">Login</a>
+        <a href="admin.html">Admin</a>
+        <a href="section.html">Section Master</a>
+        <a href="pricing.html">Pricing</a>
+      </nav>
+<div class="auth-chip" id="auth-chip" hidden title="Not signed in">
+  <span class="avatar">
+    <span id="auth-avatar">U</span>
+    <span class="status" aria-hidden="true"></span>
+  </span>
+  <span class="auth-name" id="auth-name">User</span>
+  <button class="auth-logout-btn" id="auth-logout-btn" type="button" title="Log out">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+      <polyline points="16 17 21 12 16 7"></polyline>
+      <line x1="21" y1="12" x2="9" y2="12"></line>
+    </svg>
+  </button>
+</div>
+</header>
+
+    <div id="login-panel">
+    <main class="main">
+      <section class="card">
+        <div class="inner">
+          <div class="title">Authentication</div>
+          <div class="row cols-2">
+            <div>
+              <h3 style="margin:0 0 8px">Login</h3>
+              <form id="login-form" class="row">
+                <label for="login-email">Email</label>
+                <input id="login-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you@example.com"/>
+
+                <label for="login-pass">Password</label>
+                <input id="login-pass" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" placeholder="••••••••"/>
+
+                <button class="btn btn-primary" type="submit">Log in</button>
+              </form>
+            </div>
+
+            <!--<div>-->
+            <!--  <h3 style="margin:0 0 8px">Sign up (creates a restaurant)</h3>-->
+            <!--  <form id="signup-form" class="row">-->
+            <!--    <label for="signup-fullname">Full name</label>-->
+            <!--    <input id="signup-fullname" type="text" placeholder="Your name" required />-->
+
+            <!--    <label for="signup-email">Email</label>-->
+            <!--    <input id="signup-email" type="email" placeholder="owner@restaurant.com" required />-->
+
+            <!--    <label for="signup-pass">Password</label>-->
+            <!--    <input id="signup-pass" type="password" placeholder="Create a password" required />-->
+
+            <!--    <label for="tenant-name">Restaurant name</label>-->
+            <!--    <input id="tenant-name" type="text" placeholder="My Restaurant" required />-->
+
+            <!--    <button class="btn btn-primary" type="submit">Sign up</button>-->
+            <!--    <p class="helper">After sign-up, open <a href="admin.html">Admin</a> to manage, or <a href="section.html">Section Master</a> to plan shifts.</p>-->
+            <!--  </form>-->
+            <!--</div>-->
+          </div>
+          <hr class="div" />
+          <div>
+            <button id="btn-logout" class="btn btn-danger" type="button">Log out</button>
+          </div>
+<div id="auth-spinner" class="loading-state hidden" aria-live="polite">
+  <div class="spinner" role="status" aria-label="Loading"></div>
+  <span>Processing…</span>
+</div>
+        </div>
+      </section>
+    </main>
+    </div>
+    
+    <div id="recovery-panel" class="hidden">
+  <h2>Set a new password</h2>
+  <form id="recovery-form">
+    <input type="password" id="recovery-password" placeholder="New password" required minlength="8" />
+    <input type="password" id="recovery-password-confirm" placeholder="Confirm new password" required minlength="8" />
+    <button type="submit">Update password</button>
+  </form>
+</div>
+
+    <footer>© Your Company</footer>
+  </div>
+
+  <!--<div id="authOverlay">-->
+  <!--  <div class="auth-ovl-card">-->
+  <!--    <h2>Sign-in required to continue</h2>-->
+  <!--    <p>Google sign-in is blocked in this browser for this site.</p>-->
+  <!--    <ol>-->
+  <!--      <li>Click the site icon near the address bar.</li>-->
+  <!--      <li>Enable <em>Third-party sign-in</em> for this site.</li>-->
+  <!--      <li>If you’re not signed into Google, open <strong>mail.google.com</strong> in a new tab and sign in, then return here.</li>-->
+  <!--    </ol>-->
+  <!--    <p>This page will retry automatically.</p>-->
+  <!--  </div>-->
+  <!--</div>-->
+
+  <script type="module" src="app.js"></script>
+  <script src="/app/recovery.js"></script>
+</body>
+</html>

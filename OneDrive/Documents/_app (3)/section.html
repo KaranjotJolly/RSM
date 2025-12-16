@@ -1,0 +1,1829 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Section Master • Shift Management</title>
+  <link rel="stylesheet" href="theme.css" />
+  <style>
+  html {
+      height: unset !important;
+  }
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);font-weight:800;color:#dfe9ff}
+    .toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+    .toolbar .field{min-width:200px}
+    .small{font-size:12px;color:var(--muted)}
+    .grid-host{margin-top:10px}
+    .tab-bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+    .tab-button{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.16);color:var(--text);padding:8px 20px;border-radius:999px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+    .tab-button:hover{border-color:var(--primary)}
+    .tab-button.tab-active{background:var(--primary);color:#0b0f1a;border-color:var(--primary)}
+    .tab-panel{display:none}
+    .tab-panel.active{display:block}
+    @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+  </style>
+</head>
+<body class="page-section">
+  <div class="container">
+    <header class="appbar">
+      <a class="brand" href="section.html">
+        <div class="brand-mark">RS</div>
+        Shift Management
+      </a>
+      <nav class="nav">
+        <a href="home.html">Home</a>
+        <a href="login.html">Login</a>
+        <a href="admin.html">Admin</a>
+        <a href="section.html">Section Master</a>
+        <a href="pricing.html">Pricing</a>
+      </nav>
+<div class="auth-chip" id="auth-chip" hidden title="Not signed in">
+  <span class="avatar">
+    <span id="auth-avatar">U</span>
+    <span class="status" aria-hidden="true"></span>
+  </span>
+  <span class="auth-name" id="auth-name">User</span>
+  <button class="auth-logout-btn" id="auth-logout-btn" type="button" title="Log out">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+      <polyline points="16 17 21 12 16 7"></polyline>
+      <line x1="21" y1="12" x2="9" y2="12"></line>
+    </svg>
+  </button>
+</div>
+</header>
+
+    <main class="main">
+      <div class="tab-bar" id="section-tab-bar">
+        <button type="button" class="tab-button tab-active" data-tab-target="tab-panel-shifts">Shift Management</button>
+        <button type="button" class="tab-button" data-tab-target="tab-panel-leave">Leave Management</button>
+      </div>
+
+      <div id="tab-panel-shifts" class="tab-panel active">
+        <section class="card">
+          <div class="inner">
+            <div class="title">Section-Based Shift Planning</div>
+
+            <div class="toolbar">
+              <div class="field" style="flex:1 1 220px">
+                <label for="section-incharge-select">Section In-charge</label>
+                <select id="section-incharge-select">
+                  <option value="">Select Section In-charge</option>
+                </select>
+                <input type="hidden" id="sectionSelect" />
+              </div>
+
+              <div class="field" style="flex:1 1 200px">
+                <label for="store-info">Store</label>
+                <input id="store-info" type="text" readonly placeholder="Store will appear here" />
+              </div>
+
+              <div class="field" style="flex:1 1 200px">
+                <label for="section-info">Section</label>
+                <input id="section-info" type="text" readonly placeholder="Section details will appear here" />
+              </div>
+
+              <div class="field">
+                <label for="weekSelect">Week</label>
+                <select id="weekSelect"></select>
+              </div>
+
+              <div class="field">
+                <label for="monthSelect">Month</label>
+                <select id="monthSelect"></select>
+              </div>
+
+              <div class="field">
+                <label for="yearSelect">Year</label>
+                <select id="yearSelect"></select>
+              </div>
+            </div>
+
+            <div id="shift-grid-container" class="grid-host"></div>
+
+            <div style="display:flex;gap:12px;margin-top:10px">
+              <button id="btnSaveShifts" class="btn btn-primary">Save Shifts</button>
+            </div>
+            <div id="saved-monthly"></div>
+
+            <!-- Monthly Assignments Section -->
+            <h3>Saved Shifts — Monthly</h3>
+            <div class="monthly-grid">
+              <!-- Monthly Grid Loader -->
+              <div id="monthly-grid-loader" style="display: block; padding: 40px; text-align: center;">
+                <div style="display: inline-block; width: 50px; height: 50px; border: 4px solid rgba(59, 130, 246, 0.2); border-top-color: #3b82f6; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                <div style="margin-top: 16px; color: var(--muted); font-size: 14px;">Loading monthly assignments...</div>
+              </div>
+              <div id="monthlyAssignmentsTable"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="tab-panel-leave" class="tab-panel">
+        <!-- Loading Spinner for Leave Management -->
+        <div id="leave-loading-spinner" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px; gap: 20px;">
+          <div style="width: 60px; height: 60px; border: 4px solid rgba(59, 130, 246, 0.2); border-top-color: #3b82f6; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+          <div style="color: var(--text); font-size: 16px; font-weight: 500;">Loading Leave Management...</div>
+        </div>
+
+        <section class="card" id="leave-application-card" style="max-width: 800px; margin: 0 auto; display: none;">
+          <div class="inner">
+            <div style="background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%); color: white; padding: 32px; margin: -24px -24px 32px -24px; border-radius: 16px 16px 0 0;">
+              <h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.5px;">Leave Application Form</h1>
+              <p style="margin: 8px 0 0 0; opacity: 0.95; font-size: 15px;">Please fill out all required fields to submit your leave request</p>
+            </div>
+            <div id="leave-form-message" class="notice" style="display:none; margin-bottom: 24px;"></div>
+            <form id="leave-application-form" autocomplete="off" style="display: flex; flex-direction: column; gap: 28px;">
+
+              <!-- Application Mode -->
+              <div class="leave-form-section">
+                <label style="display: block; font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 12px;">Application Mode <span style="color: #ef4444;">*</span></label>
+                <div style="display:flex; gap:16px; flex-wrap:wrap;">
+                  <label style="display:flex; align-items:center; gap:8px; font-weight:500; cursor: pointer; padding: 10px 16px; border-radius: 8px; border: 2px solid rgba(59, 130, 246, 0.4); transition: all 0.2s;">
+                    <input type="radio" name="leave-mode" value="EMPLOYEE" checked style="accent-color: #3b82f6;" />
+                    <span>Employee</span>
+                  </label>
+                  <label style="display:flex; align-items:center; gap:8px; font-weight:500; cursor: pointer; padding: 10px 16px; border-radius: 8px; border: 2px solid rgba(59, 130, 246, 0.4); transition: all 0.2s;">
+                    <input type="radio" name="leave-mode" value="SELF" style="accent-color: #3b82f6;" />
+                    <span>Self</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Date of Request -->
+              <div class="leave-form-section">
+                <label for="leave-request-date" style="display: block; font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 8px;">Date of Request</label>
+                <input id="leave-request-date" type="date" readonly style="width: 100%; padding: 12px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: var(--text); font-size: 15px;" />
+              </div>
+
+              <!-- Outlet -->
+              <div class="leave-form-section">
+                <label for="leave-store-id" style="display: block; font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 8px;">Outlet (Branch) <span style="color: #ef4444;">*</span></label>
+                <select id="leave-store-id" required style="width: 100%; padding: 12px 16px; border-radius: 8px; border: 2px solid rgba(59, 130, 246, 0.4); background: rgba(255,255,255,0.04); color: var(--text); font-size: 15px; cursor: pointer;">
+                  <option value="">Select outlet</option>
+                </select>
+              </div>
+
+              <!-- Employee Code (conditional) -->
+              <div class="leave-form-section" data-leave-field="employee">
+                <label for="leave-employee-id" style="display: block; font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 8px;">Employee Code</label>
+                <select id="leave-employee-id" style="width: 100%; padding: 12px 16px; border-radius: 8px; border: 2px solid rgba(59, 130, 246, 0.4); background: rgba(255,255,255,0.04); color: var(--text); font-size: 15px; cursor: pointer;">
+                  <option value="">Select employee</option>
+                </select>
+              </div>
+
+              <!-- Employee Details Section -->
+              <div style="background: rgba(59, 130, 246, 0.1); padding: 20px; border-radius: 12px; border-left: 4px solid #3b82f6;">
+                <h3 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600; color: #3b82f6;">Employee Information</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;">
+                  <div>
+                    <label for="leave-employee-name" style="display: block; font-size: 13px; font-weight: 600; color: var(--text); opacity: 0.7; margin-bottom: 6px;">Employee Name</label>
+                    <input id="leave-employee-name" type="text" readonly style="width: 100%; padding: 10px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.06); color: var(--text); font-size: 14px;" />
+                  </div>
+                  <div>
+                    <label for="leave-employee-email" style="display: block; font-size: 13px; font-weight: 600; color: var(--text); opacity: 0.7; margin-bottom: 6px;">Email Address</label>
+                    <input id="leave-employee-email" type="email" readonly style="width: 100%; padding: 10px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.06); color: var(--text); font-size: 14px;" />
+                  </div>
+                  <div>
+                    <label for="leave-section-name" style="display: block; font-size: 13px; font-weight: 600; color: var(--text); opacity: 0.7; margin-bottom: 6px;">Category / Section</label>
+                    <input id="leave-section-name" type="text" readonly style="width: 100%; padding: 10px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.06); color: var(--text); font-size: 14px;" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Leave Period Section -->
+              <div style="background: rgba(30, 64, 175, 0.15); padding: 20px; border-radius: 12px; border-left: 4px solid #1e40af;">
+                <h3 style="margin: 0 0 20px 0; font-size: 16px; font-weight: 600; color: #60a5fa;">Leave Period</h3>
+
+                <!-- Start Date -->
+                <div style="margin-bottom: 20px;">
+                  <label for="leave-start-date" style="display: block; font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 8px;">Leave Start Date <span style="color: #ef4444;">*</span></label>
+                  <input id="leave-start-date" type="date" required style="width: 100%; padding: 12px 16px; border-radius: 8px; border: 2px solid rgba(59, 130, 246, 0.4); background: rgba(255,255,255,0.04); color: var(--text); font-size: 15px;" />
+                </div>
+
+                <!-- Start Day Type -->
+                <div style="margin-bottom: 20px;">
+                  <label style="display: block; font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 12px;">Leave Start Day Type</label>
+                  <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                    <label style="display:flex; align-items:center; gap:8px; font-weight:500; cursor: pointer; padding: 10px 16px; border-radius: 8px; border: 2px solid rgba(59, 130, 246, 0.4);">
+                      <input type="radio" name="leave-start-type" value="FULL" checked style="accent-color: #3b82f6;" />
+                      <span>Full Day</span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:8px; font-weight:500; cursor: pointer; padding: 10px 16px; border-radius: 8px; border: 2px solid rgba(59, 130, 246, 0.4);">
+                      <input type="radio" name="leave-start-type" value="FIRST_HALF" style="accent-color: #3b82f6;" />
+                      <span>First Half</span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:8px; font-weight:500; cursor: pointer; padding: 10px 16px; border-radius: 8px; border: 2px solid rgba(59, 130, 246, 0.4);">
+                      <input type="radio" name="leave-start-type" value="SECOND_HALF" style="accent-color: #3b82f6;" />
+                      <span>Second Half</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- End Date -->
+                <div style="margin-bottom: 20px;">
+                  <label for="leave-end-date" style="display: block; font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 8px;">Leave End Date <span style="color: #ef4444;">*</span></label>
+                  <input id="leave-end-date" type="date" required style="width: 100%; padding: 12px 16px; border-radius: 8px; border: 2px solid rgba(59, 130, 246, 0.4); background: rgba(255,255,255,0.04); color: var(--text); font-size: 15px;" />
+                </div>
+
+                <!-- End Day Type -->
+                <div style="margin-bottom: 20px;">
+                  <label style="display: block; font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 12px;">Leave End Day Type</label>
+                  <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                    <label style="display:flex; align-items:center; gap:8px; font-weight:500; cursor: pointer; padding: 10px 16px; border-radius: 8px; border: 2px solid rgba(59, 130, 246, 0.4);">
+                      <input type="radio" name="leave-end-type" value="FULL" checked style="accent-color: #3b82f6;" />
+                      <span>Full Day</span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:8px; font-weight:500; cursor: pointer; padding: 10px 16px; border-radius: 8px; border: 2px solid rgba(59, 130, 246, 0.4);">
+                      <input type="radio" name="leave-end-type" value="FIRST_HALF" style="accent-color: #3b82f6;" />
+                      <span>First Half</span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:8px; font-weight:500; cursor: pointer; padding: 10px 16px; border-radius: 8px; border: 2px solid rgba(59, 130, 246, 0.4);">
+                      <input type="radio" name="leave-end-type" value="SECOND_HALF" style="accent-color: #3b82f6;" />
+                      <span>Second Half</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Duration -->
+                <div>
+                  <label for="leave-duration" style="display: block; font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 8px;">Number of Days During Absence</label>
+                  <input id="leave-duration" type="text" readonly style="width: 100%; padding: 12px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: var(--text); font-size: 16px; font-weight: 600;" />
+                </div>
+              </div>
+
+              <!-- Responsible Person -->
+              <div class="leave-form-section">
+                <label for="leave-responsible" style="display: block; font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 8px;">Responsible Person During Absence</label>
+                <input id="leave-responsible" type="text" placeholder="Enter name of the reliever" style="width: 100%; padding: 12px 16px; border-radius: 8px; border: 2px solid rgba(59, 130, 246, 0.4); background: rgba(255,255,255,0.04); color: var(--text); font-size: 15px;" />
+              </div>
+
+              <!-- Type of Leave -->
+              <div class="leave-form-section">
+                <label style="display: block; font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 12px;">Type of Leave <span style="color: #ef4444;">*</span></label>
+                <div id="leave-type-options" role="radiogroup" style="display:flex; gap:12px; flex-wrap:wrap;"></div>
+              </div>
+
+              <!-- Reason -->
+              <div class="leave-form-section">
+                <label for="leave-reason" style="display: block; font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 8px;">Reason for Leave <span style="color: #ef4444;">*</span></label>
+                <textarea id="leave-reason" rows="4" placeholder="Please provide a detailed reason for your leave request..." style="width: 100%; padding: 14px 16px; border-radius: 8px; border: 2px solid rgba(59, 130, 246, 0.4); background: rgba(255,255,255,0.04); color: var(--text); font-size: 15px; font-family: inherit; resize: vertical;"></textarea>
+              </div>
+
+              <!-- Acknowledgment -->
+              <div style="background: rgba(239, 68, 68, 0.15); padding: 16px; border-radius: 8px; border-left: 4px solid #ef4444;">
+                <label style="display:flex; align-items:flex-start; gap:12px; cursor: pointer;">
+                  <input id="leave-ack" type="checkbox" style="margin-top: 4px; accent-color: #ef4444; width: 18px; height: 18px;" />
+                  <span style="font-size: 14px; line-height: 1.6; font-weight: 500;">I understand that if I don't have proportionate leave balance in my leave account, I will bear the loss of pay for the extra number of absent days.</span>
+                </label>
+              </div>
+
+              <!-- Submit Button -->
+              <div style="display:flex; justify-content:center; gap:12px; padding-top: 8px;">
+                <button id="leave-submit" class="btn btn-success" type="submit" style="padding: 14px 48px; font-size: 16px; font-weight: 600; border-radius: 8px; background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%); border: none; color: white; cursor: pointer; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.5); transition: all 0.3s;">Submit Leave Application</button>
+              </div>
+
+              <input type="hidden" id="leave-section-id" />
+            </form>
+          </div>
+        </section>
+
+        <section class="card" id="leave-approvals-card" style="margin-top: 24px; display: none;">
+          <div class="inner">
+            <div class="title">Pending Leave Approvals</div>
+            <div id="leave-approvals-message" class="notice" style="display:none;"></div>
+            <div style="display:flex; gap:12px; justify-content:flex-end; margin-bottom:12px;">
+              <button id="leave-approvals-refresh" class="btn btn-secondary" type="button">Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table id="leave-approvals-table">
+                <thead>
+                  <tr>
+                    <th>Employee</th>
+                    <th>Leave Type</th>
+                    <th>Dates</th>
+                    <th>Units</th>
+                    <th>Reason</th>
+                    <th style="min-width:160px;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="leave-approvals-body">
+                  <tr>
+                    <td colspan="6" style="text-align:center; padding:18px; color:var(--muted);">No pending requests.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>© Your Company</footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+  <script type="module">
+  const leaveState = {
+    mode: 'EMPLOYEE',
+    employees: [],
+    sectionInfo: null,
+    storeInfo: null,
+    currentEmployee: null,
+    leaveTypes: [],
+    selectedLeaveTypeCode: '',
+    selectedLeaveTypeId: '',
+    pendingRequests: [],
+    assignments: [],
+    stores: [],
+    storesMap: new Map(),
+    sectionsMap: new Map(),
+    employeesByStore: new Map(),
+    selectedStoreId: '',
+    lastStoreRequestToken: 0,
+    sectionMasterInfo: null // Cache for section master's employee ID and managed section IDs
+  };
+  const LEAVE_DAY_TYPES = new Set(['FULL', 'FIRST_HALF', 'SECOND_HALF']);
+  const EMPLOYEE_EMAIL_FIELDS = [
+    'email',
+    'official_email',
+    'official_mail',
+    'official_email_id',
+    'office_email',
+    'work_email',
+    'employee_email',
+    'employee_mail',
+    'company_email',
+    'company_mail',
+    'personal_email',
+    'personal_mail',
+    'contact_email',
+    'resolved_email',
+    'email_address',
+    'emailid',
+    'email_id',
+    'mail_id',
+    'mail',
+    'primary_email'
+  ];
+  const DEFAULT_LEAVE_TYPES = [
+    { id: null, code: 'CL', name: 'Casual Leave' },
+    { id: null, code: 'EL', name: 'Earned Leave' },
+    { id: null, code: 'SL', name: 'Sick Leave' }
+  ];
+  let leaveManagementInitialized = false;
+
+  function setupSectionTabs() {
+    const buttons = Array.from(document.querySelectorAll('[data-tab-target]'));
+    if (!buttons.length) return;
+    const panels = new Map();
+
+    const activate = (targetId) => {
+      buttons.forEach((btn) => {
+        const match = btn.dataset.tabTarget === targetId;
+        btn.classList.toggle('tab-active', match);
+      });
+      panels.forEach((panel, id) => {
+        if (!panel) return;
+        panel.classList.toggle('active', id === targetId);
+      });
+    };
+
+    buttons.forEach((button) => {
+      const targetId = button.dataset.tabTarget;
+      if (!targetId) return;
+      const panel = document.getElementById(targetId);
+      panels.set(targetId, panel || null);
+      button.addEventListener('click', () => activate(targetId));
+    });
+
+    const initial = buttons.find(btn => btn.classList.contains('tab-active'))?.dataset.tabTarget || buttons[0].dataset.tabTarget;
+    if (initial) activate(initial);
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    console.log('[SECTION-PAGE] Starting initialization...');
+
+    setupSectionTabs();
+
+    // Wait for authentication to complete with timeout
+    await new Promise(resolve => {
+      let attempts = 0;
+      const maxAttempts = 50; // 5 seconds max wait
+      
+      const checkAuth = () => {
+        attempts++;
+        if (window.currentRole || attempts >= maxAttempts) {
+          console.log('[SECTION-PAGE] Auth check complete. Role:', window.currentRole);
+          resolve();
+        } else {
+          setTimeout(checkAuth, 100);
+        }
+      };
+      checkAuth();
+    });
+
+    // Redirect non-authorized users
+    if (!["ADMIN", "SUPERADMIN", "SECTION_MASTER", "REPORTING_MANAGER"].includes(window.currentRole)) {
+      console.log('[SECTION-PAGE] Unauthorized role, redirecting to login');
+      window.location.href = "login.html";
+      return;
+    }
+
+    // Hide leave management tab for non-pro tenants
+    const tenantPlan = window.currentTenantPlan || 'basic';
+    const leaveTabButton = document.querySelector('[data-tab-target="tab-panel-leave"]');
+    const leaveTabPanel = document.getElementById('tab-panel-leave');
+
+    if (tenantPlan !== 'pro') {
+      console.log('[SECTION-PAGE] Tenant plan is', tenantPlan, '- hiding leave management');
+      if (leaveTabButton) leaveTabButton.style.display = 'none';
+      if (leaveTabPanel) leaveTabPanel.style.display = 'none';
+    } else {
+      console.log('[SECTION-PAGE] Tenant plan is pro - showing leave management');
+      if (leaveTabButton) leaveTabButton.style.display = '';
+      // Don't set inline display style on panel - let CSS classes handle visibility
+      if (leaveTabPanel && leaveTabPanel.style.display === 'none') {
+        leaveTabPanel.style.display = '';
+      }
+    }
+
+    // Wait for necessary functions to be available
+    let waitAttempts = 0;
+    const waitForFunctions = () => {
+      waitAttempts++;
+      if (typeof window.renderMonthlyAssignments === 'function' && 
+          typeof window.populateFrontInchargeSelect === 'function' &&
+          window.currentTenantId) {
+        console.log('[SECTION-PAGE] Functions available, proceeding with initialization');
+        initializeSectionPage();
+      } else if (waitAttempts < 50) {
+        setTimeout(waitForFunctions, 100);
+      } else {
+        console.warn('[SECTION-PAGE] Timeout waiting for functions, proceeding anyway');
+        initializeSectionPage();
+      }
+    };
+    
+    waitForFunctions();
+  });
+
+  async function initializeSectionPage() {
+    console.log('[SECTION-PAGE] Initializing section page...');
+    
+    try {
+      // Populate the section dropdown
+      if (typeof window.populateFrontInchargeSelect === 'function') {
+        await window.populateFrontInchargeSelect();
+        console.log('[SECTION-PAGE] Section dropdown populated');
+      }
+
+      // Set up monthly grid rendering function
+      function renderMonthlyGrid() {
+        console.log('[SECTION-PAGE] Triggering monthly grid render...');
+        
+        const sectionSelect = document.getElementById('section-incharge-select');
+        const monthSelect = document.getElementById('monthSelect') || document.getElementById('month-select');
+        const yearSelect = document.getElementById('yearSelect') || document.getElementById('year-select');
+
+        const sectionId = sectionSelect?.value || '';
+        if (!sectionId) {
+          console.log('[SECTION-PAGE] No section selected yet');
+          const host = document.getElementById('monthlyAssignmentsTable');
+          if (host) host.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);">Please select a section first</div>';
+          return;
+        }
+
+        const now = new Date();
+        const year = parseInt(yearSelect?.value || now.getFullYear(), 10);
+        const month = parseInt(monthSelect?.value || (now.getMonth() + 1), 10);
+        const baseDate = new Date(Date.UTC(year, month - 1, 1));
+
+        console.log('[SECTION-PAGE] Rendering monthly grid for:', sectionId, baseDate.toISOString().slice(0,10));
+        
+        if (typeof window.renderMonthlyAssignments === 'function') {
+          window.renderMonthlyAssignments(sectionId, baseDate);
+        } else {
+          console.warn('[SECTION-PAGE] renderMonthlyAssignments function not available');
+        }
+      }
+
+      // Set up event listeners
+      const sectionSelect = document.getElementById('section-incharge-select');
+      const monthSelect = document.getElementById('monthSelect') || document.getElementById('month-select');
+      const yearSelect = document.getElementById('yearSelect') || document.getElementById('year-select');
+      const weekSelect = document.getElementById('weekSelect');
+
+      if (sectionSelect) {
+        sectionSelect.addEventListener('change', () => {
+          console.log('[SECTION-PAGE] Section changed to:', sectionSelect.value);
+          setTimeout(renderMonthlyGrid, 100);
+        });
+      }
+
+      if (monthSelect) {
+        monthSelect.addEventListener('change', () => {
+          console.log('[SECTION-PAGE] Month changed to:', monthSelect.value);
+
+          // Update week dropdown when month changes
+          const year = parseInt(yearSelect?.value || new Date().getFullYear(), 10);
+          const month = parseInt(monthSelect.value, 10);
+          if (typeof window.refreshWeekDropdown === 'function') {
+            window.refreshWeekDropdown(year, month);
+          }
+
+          setTimeout(renderMonthlyGrid, 100);
+        });
+      }
+
+      if (yearSelect) {
+        yearSelect.addEventListener('change', () => {
+          console.log('[SECTION-PAGE] Year changed to:', yearSelect.value);
+
+          // Update week dropdown when year changes
+          const year = parseInt(yearSelect.value, 10);
+          const month = parseInt(monthSelect?.value || (new Date().getMonth() + 1), 10);
+          if (typeof window.refreshWeekDropdown === 'function') {
+            window.refreshWeekDropdown(year, month);
+          }
+
+          setTimeout(renderMonthlyGrid, 100);
+        });
+      }
+
+      if (weekSelect) {
+        weekSelect.addEventListener('change', () => {
+          console.log('[SECTION-PAGE] Week changed');
+          setTimeout(renderMonthlyGrid, 100);
+        });
+      }
+
+      // Wait a bit for dropdowns to populate, then trigger initial render
+      setTimeout(() => {
+        console.log('[SECTION-PAGE] Triggering initial monthly grid render...');
+        
+        // Check if a section is already selected
+        const currentSection = sectionSelect?.value;
+        if (currentSection) {
+          console.log('[SECTION-PAGE] Section already selected:', currentSection);
+          renderMonthlyGrid();
+        } else {
+          // If no section is selected but options exist, select the first one
+          if (sectionSelect && sectionSelect.options.length > 1) {
+            sectionSelect.selectedIndex = 1; // Skip the placeholder option
+            sectionSelect.dispatchEvent(new Event('change'));
+            console.log('[SECTION-PAGE] Auto-selected first section:', sectionSelect.value);
+          }
+        }
+      }, 1000); // Give time for all dropdowns to populate
+
+      await initLeaveManagement();
+
+      console.log('[SECTION-PAGE] Section page initialization complete');
+      
+    } catch (error) {
+      console.error('[SECTION-PAGE] Initialization error:', error);
+    }
+  }
+
+  function initializeLeaveFormDefaults() {
+    const input = document.getElementById('leave-request-date');
+    if (!input) return;
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    input.value = `${y}-${m}-${d}`;
+  }
+
+  function setLeaveMessage(type, text) {
+    const box = document.getElementById('leave-form-message');
+    if (!box) return;
+    if (!text) {
+      box.style.display = 'none';
+      box.textContent = '';
+      box.classList.remove('ok', 'err');
+      return;
+    }
+    box.textContent = text;
+    box.classList.remove('ok', 'err');
+    if (type === 'ok') box.classList.add('ok');
+    if (type === 'err') box.classList.add('err');
+    box.style.display = 'block';
+  }
+
+  function setApprovalsMessage(type, text) {
+    const box = document.getElementById('leave-approvals-message');
+    if (!box) return;
+    if (!text) {
+      box.style.display = 'none';
+      box.textContent = '';
+      box.classList.remove('ok', 'err');
+      return;
+    }
+    box.textContent = text;
+    box.classList.remove('ok', 'err');
+    if (type === 'ok') box.classList.add('ok');
+    if (type === 'err') box.classList.add('err');
+    box.style.display = 'block';
+  }
+
+  function setInputValue(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.value = value ?? '';
+  }
+
+  function resolveEmployeeEmail(record) {
+    if (record == null) return '';
+    const stack = [record];
+    const seen = new WeakSet();
+
+    const extractEmail = (value) => {
+      if (typeof value !== 'string') return '';
+      const trimmed = value.trim();
+      if (!trimmed || !trimmed.includes('@')) return '';
+      return trimmed;
+    };
+
+    while (stack.length) {
+      const current = stack.pop();
+      if (typeof current === 'string') {
+        const direct = extractEmail(current);
+        if (direct) return direct;
+        continue;
+      }
+      if (!current || typeof current !== 'object') continue;
+      if (seen.has(current)) continue;
+      seen.add(current);
+
+      if (Array.isArray(current)) {
+        for (let i = current.length - 1; i >= 0; i -= 1) {
+          stack.push(current[i]);
+        }
+        continue;
+      }
+
+      for (const key of EMPLOYEE_EMAIL_FIELDS) {
+        if (Object.prototype.hasOwnProperty.call(current, key)) {
+          const match = extractEmail(current[key]);
+          if (match) return match;
+        }
+      }
+
+      for (const [key, value] of Object.entries(current)) {
+        if (typeof value === 'string') {
+          const keyMatch = /email/i.test(key) ? extractEmail(value) : '';
+          if (keyMatch) return keyMatch;
+          const fallback = extractEmail(value);
+          if (fallback) return fallback;
+        }
+        if (value && typeof value === 'object') {
+          stack.push(value);
+        }
+      }
+    }
+
+    return '';
+  }
+
+  function formatSectionLabel(section) {
+    if (!section) return '';
+    const parts = [section.section_code, section.section_name].filter(Boolean);
+    return parts.join(' - ');
+  }
+
+  function formatStoreLabel(store) {
+    if (!store) return '';
+    const parts = [store.store_code, store.store_name || store.store_address].filter(Boolean);
+    return parts.join(' - ');
+  }
+
+  function updateSectionAndStoreFields() {
+    setInputValue('leave-section-name', formatSectionLabel(leaveState.sectionInfo));
+    const sectionHidden = document.getElementById('leave-section-id');
+    if (sectionHidden) {
+      sectionHidden.value = leaveState.sectionInfo?.id || '';
+    }
+    const storeSelect = document.getElementById('leave-store-id');
+    if (storeSelect) {
+      const desired = leaveState.selectedStoreId || '';
+      if (storeSelect.value !== desired) {
+        storeSelect.value = desired;
+      }
+    }
+  }
+
+  function refreshEmployeeOptions() {
+    const select = document.getElementById('leave-employee-id');
+    if (!select) return;
+    const previous = select.value;
+    select.innerHTML = '<option value="">Select employee</option>';
+    leaveState.employees.forEach((emp) => {
+      const option = document.createElement('option');
+      option.value = emp.id;
+      const labelParts = [];
+      if (emp.employee_code) labelParts.push(emp.employee_code);
+      if (emp.full_name) labelParts.push(emp.full_name);
+      option.textContent = labelParts.join(' - ') || emp.full_name || 'Employee';
+      select.appendChild(option);
+    });
+    if (leaveState.mode === 'EMPLOYEE' && leaveState.employees.some(emp => emp.id === previous)) {
+      select.value = previous;
+    } else {
+      select.value = '';
+    }
+    select.disabled = leaveState.mode !== 'EMPLOYEE' || !leaveState.selectedStoreId;
+  }
+
+  function updateSubmitButtonLabel() {
+    const submitBtn = document.getElementById('leave-submit');
+    if (!submitBtn) return;
+    submitBtn.textContent = leaveState.mode === 'SELF' ? 'Send for Approval' : 'Submit Leave';
+  }
+
+  function updateApplicantDetails() {
+    let employee = null;
+    if (leaveState.mode === 'EMPLOYEE') {
+      const selectedId = document.getElementById('leave-employee-id')?.value || '';
+      employee = leaveState.employees.find(emp => emp.id === selectedId) || null;
+    } else {
+      employee = leaveState.currentEmployee || null;
+    }
+
+    setInputValue('leave-employee-name', employee?.full_name || '');
+    const emailValue = employee?.resolved_email || resolveEmployeeEmail(employee);
+    setInputValue('leave-employee-email', emailValue || '');
+
+    let sectionInfo = null;
+    if (employee?.section) {
+      sectionInfo = employee.section;
+    } else if (employee?.section_id && leaveState.sectionsMap.has(employee.section_id)) {
+      sectionInfo = leaveState.sectionsMap.get(employee.section_id);
+    } else if (leaveState.mode === 'SELF' && leaveState.currentEmployee?.section) {
+      sectionInfo = leaveState.currentEmployee.section;
+    }
+    leaveState.sectionInfo = sectionInfo || null;
+
+    let storeInfo = null;
+    let storeId = '';
+    if (employee?.store) {
+      storeInfo = employee.store;
+      storeId = employee.store.id || employee.store_id || '';
+    } else if (employee?.store_id && leaveState.storesMap.has(employee.store_id)) {
+      storeId = employee.store_id;
+      storeInfo = leaveState.storesMap.get(employee.store_id) || null;
+    } else if (leaveState.mode === 'SELF' && leaveState.currentEmployee?.store) {
+      storeInfo = leaveState.currentEmployee.store;
+      storeId = leaveState.currentEmployee.store.id || leaveState.currentEmployee.store_id || '';
+    } else if (leaveState.selectedStoreId) {
+      storeId = leaveState.selectedStoreId;
+      storeInfo = leaveState.storesMap.get(storeId) || leaveState.storeInfo || null;
+    }
+
+    if (storeId) {
+      leaveState.selectedStoreId = storeId;
+    }
+    if (storeInfo) {
+      leaveState.storeInfo = storeInfo;
+    }
+
+    if (leaveState.mode === 'SELF') {
+      const select = document.getElementById('leave-employee-id');
+      if (select) select.value = '';
+    }
+
+    updateSectionAndStoreFields();
+  }
+
+  function updateLeaveDurationDisplay() {
+    const field = document.getElementById('leave-duration');
+    if (!field) return;
+    const startDate = document.getElementById('leave-start-date')?.value || '';
+    const endDate = document.getElementById('leave-end-date')?.value || '';
+    const startType = document.querySelector('input[name="leave-start-type"]:checked')?.value || 'FULL';
+    const endType = document.querySelector('input[name="leave-end-type"]:checked')?.value || 'FULL';
+    const units = calculateLeaveUnitsLocal(startDate, endDate, startType, endType);
+    if (units == null) {
+      field.value = '';
+    } else if (Number.isInteger(units)) {
+      field.value = units.toString();
+    } else {
+      field.value = units.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
+    }
+  }
+
+  function updateLeaveMode(newMode) {
+    leaveState.mode = newMode;
+    const employeeField = document.querySelector('[data-leave-field="employee"]');
+    if (employeeField) employeeField.style.display = newMode === 'EMPLOYEE' ? '' : 'none';
+    const employeeSelect = document.getElementById('leave-employee-id');
+    const storeSelect = document.getElementById('leave-store-id');
+
+    if (employeeSelect) {
+      if (newMode === 'SELF') {
+        employeeSelect.value = '';
+        employeeSelect.setAttribute('disabled', 'disabled');
+      } else {
+        if (leaveState.selectedStoreId) {
+          employeeSelect.removeAttribute('disabled');
+        } else {
+          employeeSelect.setAttribute('disabled', 'disabled');
+        }
+      }
+    }
+
+    // Disable store selection in SELF mode - user can only apply for their own store
+    if (storeSelect) {
+      if (newMode === 'SELF') {
+        storeSelect.setAttribute('disabled', 'disabled');
+      } else {
+        storeSelect.removeAttribute('disabled');
+      }
+    }
+
+    updateSubmitButtonLabel();
+
+    if (newMode === 'SELF') {
+      const storeId = leaveState.currentEmployee?.store?.id || leaveState.currentEmployee?.store_id || '';
+      if (storeId) {
+        leaveState.selectedStoreId = storeId;
+        leaveState.storeInfo = leaveState.storesMap.get(storeId) || leaveState.currentEmployee.store || leaveState.storeInfo;
+        if (storeSelect) storeSelect.value = storeId;
+        handleLeaveStoreChange(storeId, { preserveEmployee: true }).catch(err => {
+          console.warn('[LEAVE] store sync failed', err);
+        });
+      } else {
+        handleLeaveStoreChange('', { preserveEmployee: true }).catch(err => {
+          console.warn('[LEAVE] store sync failed', err);
+        });
+      }
+    } else {
+      // Re-enable store select and refresh employee options for EMPLOYEE mode
+      if (storeSelect) storeSelect.removeAttribute('disabled');
+      refreshEmployeeOptions();
+    }
+
+    updateApplicantDetails();
+  }
+
+  function populateLeaveTypes() {
+    const container = document.getElementById('leave-type-options');
+    if (!container) return;
+
+    container.setAttribute('aria-label', 'Type of Leave');
+    const previous = leaveState.selectedLeaveTypeCode;
+    container.innerHTML = '';
+
+    if (!leaveState.leaveTypes.length) {
+      leaveState.selectedLeaveTypeCode = '';
+      leaveState.selectedLeaveTypeId = '';
+      const note = document.createElement('div');
+      note.style.color = 'var(--muted)';
+      note.style.fontStyle = 'italic';
+      note.textContent = 'No leave types configured.';
+      container.appendChild(note);
+      return;
+    }
+
+    const resolved = previous && leaveState.leaveTypes.some(row => row.code === previous)
+      ? previous
+      : (leaveState.leaveTypes[0]?.code || '');
+    leaveState.selectedLeaveTypeCode = resolved || '';
+    const resolvedRow = leaveState.leaveTypes.find(row => row.code === leaveState.selectedLeaveTypeCode) || null;
+    leaveState.selectedLeaveTypeId = resolvedRow?.id ? String(resolvedRow.id) : '';
+
+    leaveState.leaveTypes.forEach((row, index) => {
+      const baseCode = (row.code || `type-${index}`).toString();
+      const sanitized = baseCode.replace(/[^A-Za-z0-9_-]/g, '').toLowerCase();
+      const safeId = `leave-type-${sanitized || `type-${index}`}-${index}`;
+      const label = document.createElement('label');
+      label.style.display = 'flex';
+      label.style.alignItems = 'center';
+      label.style.gap = '8px';
+      label.style.fontWeight = '500';
+      label.style.cursor = 'pointer';
+      label.style.padding = '10px 16px';
+      label.style.borderRadius = '8px';
+      label.style.border = '2px solid rgba(59, 130, 246, 0.4)';
+      label.style.transition = 'all 0.2s';
+      label.setAttribute('for', safeId);
+
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'leave-type-code';
+      input.style.accentColor = '#3b82f6';
+      const codeValue = typeof row.code === 'string' && row.code.length ? row.code : baseCode;
+      input.value = codeValue;
+      input.id = safeId;
+      if (index === 0) input.required = true;
+      const leaveTypeId = row?.id != null ? String(row.id) : '';
+      if (leaveTypeId) {
+        input.dataset.leaveTypeId = leaveTypeId;
+      }
+      const isChecked = codeValue === leaveState.selectedLeaveTypeCode;
+      input.checked = isChecked;
+      if (isChecked && leaveTypeId) {
+        leaveState.selectedLeaveTypeId = leaveTypeId;
+      }
+      input.addEventListener('change', () => {
+        if (!input.checked) return;
+        leaveState.selectedLeaveTypeCode = input.value || '';
+        leaveState.selectedLeaveTypeId = input.dataset.leaveTypeId || '';
+      });
+
+      const text = document.createElement('span');
+      const codeDisplay = typeof codeValue === 'string' ? codeValue.toUpperCase() : codeValue;
+      const nameDisplay = typeof row.name === 'string' && row.name.trim().length
+        ? row.name.trim()
+        : '';
+      let displayLabel = '';
+      if (nameDisplay) {
+        displayLabel = nameDisplay;
+        if (codeDisplay && !nameDisplay.toUpperCase().includes(codeDisplay)) {
+          displayLabel = `${nameDisplay} (${codeDisplay})`;
+        }
+      } else {
+        displayLabel = codeDisplay || 'Leave Type';
+      }
+      text.textContent = displayLabel;
+
+      label.appendChild(input);
+      label.appendChild(text);
+      container.appendChild(label);
+    });
+
+    if (!leaveState.selectedLeaveTypeCode && leaveState.leaveTypes.length) {
+      const firstRadio = container.querySelector('input[name="leave-type-code"]');
+      if (firstRadio) {
+        firstRadio.checked = true;
+        leaveState.selectedLeaveTypeCode = firstRadio.value;
+        leaveState.selectedLeaveTypeId = firstRadio.dataset.leaveTypeId || '';
+      }
+    } else if (!leaveState.selectedLeaveTypeId && leaveState.selectedLeaveTypeCode) {
+      const fallbackRow = leaveState.leaveTypes.find(row => row.code === leaveState.selectedLeaveTypeCode) || null;
+      leaveState.selectedLeaveTypeId = fallbackRow?.id ? String(fallbackRow.id) : '';
+    }
+  }
+
+  async function fetchCurrentEmployeeRecord() {
+    if (!window.currentTenantId) {
+      console.warn('[LEAVE] no currentTenantId set');
+      return null;
+    }
+    try {
+      const { data: { user } } = await window.sb.auth.getUser();
+      if (!user?.id) {
+        console.warn('[LEAVE] no authenticated user');
+        return null;
+      }
+
+      const emailLower = typeof user.email === 'string' ? user.email.trim().toLowerCase() : '';
+      console.log('[LEAVE] Looking up employee for user:', user.id, 'email:', emailLower, 'tenant:', window.currentTenantId);
+
+      const { data, error } = await window.sb
+        .from('employees')
+        .select('*, section_id, store_id')
+        .eq('tenant_id', window.currentTenantId)
+        .limit(500);
+
+      if (error) {
+        console.warn('[LEAVE] current employee lookup failed', error);
+        return null;
+      }
+
+      const rows = Array.isArray(data) ? data : [];
+      console.log('[LEAVE] Found', rows.length, 'employees in tenant');
+
+      const match = rows.find((candidate) => {
+        if (!candidate) return false;
+        const candidateUserId = typeof candidate.user_id === 'string' ? candidate.user_id : '';
+        if (candidateUserId && candidateUserId === user.id) {
+          console.log('[LEAVE] Matched by user_id:', candidate.id);
+          return true;
+        }
+        const candidateId = candidate.id != null ? String(candidate.id) : '';
+        if (candidateId && candidateId === user.id) {
+          console.log('[LEAVE] Matched by id:', candidate.id);
+          return true;
+        }
+        if (emailLower) {
+          const candidateEmail = resolveEmployeeEmail(candidate) || (typeof candidate.email === 'string' ? candidate.email : '');
+          if (candidateEmail && candidateEmail.trim().toLowerCase() === emailLower) {
+            console.log('[LEAVE] Matched by email:', candidate.id);
+            return true;
+          }
+        }
+        return false;
+      }) || null;
+
+      if (!match) {
+        console.error('[LEAVE] No employee match found for user:', user.id, 'email:', emailLower);
+      } else {
+        console.log('[LEAVE] Found employee record:', match.id);
+      }
+
+      return match ? decorateEmployeeRecord(match) : null;
+    } catch (err) {
+      console.warn('[LEAVE] current employee fetch error', err);
+      return null;
+    }
+  }
+
+  async function fetchLeaveTypes() {
+    if (!window.currentTenantId) return DEFAULT_LEAVE_TYPES.map((item) => ({ ...item }));
+    try {
+      const { data, error } = await window.sb
+        .from('leave_types')
+        .select('*')
+        .eq('tenant_id', window.currentTenantId);
+      if (error) throw error;
+
+      const rows = (data || [])
+        .filter((row) => row && row.code)
+        .filter((row) => {
+          const flag = row.active ?? row.is_active ?? row.enabled ?? row.status;
+          if (typeof flag === 'boolean') return flag;
+          if (typeof flag === 'string') {
+            const normalized = flag.trim().toLowerCase();
+            if (!normalized) return true;
+            return !['false', 'inactive', 'disabled', '0', 'no'].includes(normalized);
+          }
+          return true;
+        })
+        .map((row) => {
+          const code = String(row.code || '').trim();
+          const idValue = row.id;
+          const nameValue = typeof row.name === 'string' ? row.name.trim() : row.name;
+          return {
+            ...row,
+            id: typeof idValue === 'string' ? idValue : idValue != null ? String(idValue) : null,
+            code,
+            name: nameValue && String(nameValue).length ? nameValue : code
+          };
+        })
+        .filter((row) => row.code.length);
+
+      const sorted = rows.slice().sort((a, b) => {
+        const orderA = Number.isFinite(Number(a.display_order)) ? Number(a.display_order) : Number.MAX_SAFE_INTEGER;
+        const orderB = Number.isFinite(Number(b.display_order)) ? Number(b.display_order) : Number.MAX_SAFE_INTEGER;
+        if (orderA !== orderB) return orderA - orderB;
+        const nameA = (a.name || a.code || '').toString().toLowerCase();
+        const nameB = (b.name || b.code || '').toString().toLowerCase();
+        return nameA.localeCompare(nameB);
+      });
+
+      const mapByCode = new Map();
+      sorted.forEach((row) => {
+        const key = row.code.toUpperCase();
+        if (!mapByCode.has(key)) {
+          mapByCode.set(key, row);
+        }
+      });
+
+      const prioritized = DEFAULT_LEAVE_TYPES.map((preset) => {
+        const key = preset.code.toUpperCase();
+        if (mapByCode.has(key)) {
+          const match = mapByCode.get(key);
+          mapByCode.delete(key);
+          return {
+            ...match,
+            code: match.code || preset.code,
+            name: match.name || preset.name || match.code
+          };
+        }
+        return { ...preset };
+      });
+
+      const remaining = Array.from(mapByCode.values()).map((row) => ({
+        ...row,
+        id: typeof row.id === 'string' ? row.id : row.id != null ? String(row.id) : null,
+        code: row.code,
+        name: row.name || row.code
+      }));
+
+      const combined = prioritized.concat(remaining);
+      if (!combined.length) {
+        return DEFAULT_LEAVE_TYPES.map((item) => ({ ...item }));
+      }
+      return combined;
+    } catch (err) {
+      console.warn('[LEAVE] leave types fetch failed', err);
+      return DEFAULT_LEAVE_TYPES.map((item) => ({ ...item }));
+    }
+  }
+
+  async function getSectionMasterInfo() {
+    // Return cached info if available
+    if (leaveState.sectionMasterInfo) {
+      return leaveState.sectionMasterInfo;
+    }
+
+    // Only for SECTION_MASTER role
+    if (window.currentRole !== 'SECTION_MASTER' || !window.currentTenantId) {
+      return null;
+    }
+
+    try {
+      // Get current user
+      const { data: { user } } = await window.sb.auth.getUser();
+      if (!user?.email) {
+        console.warn('[LEAVE] No authenticated user found');
+        return null;
+      }
+
+      // Get employee record
+      const { data: emp, error: empError } = await window.sb
+        .from('employees')
+        .select('id')
+        .eq('tenant_id', window.currentTenantId)
+        .ilike('email', user.email)
+        .maybeSingle();
+
+      if (empError) throw empError;
+      if (!emp?.id) {
+        console.warn('[LEAVE] No employee record found for user', user.email);
+        return null;
+      }
+
+      // Get managed sections
+      const { data: sectionLinks, error: sectionError } = await window.sb
+        .from('section_masters')
+        .select('section_id')
+        .eq('tenant_id', window.currentTenantId)
+        .eq('employee_id', emp.id);
+
+      if (sectionError) throw sectionError;
+
+      const sectionIds = (sectionLinks || []).map(link => link.section_id);
+      if (!sectionIds.length) {
+        console.warn('[LEAVE] Section master has no assigned sections');
+        return null;
+      }
+
+      // Cache the result
+      leaveState.sectionMasterInfo = {
+        employeeId: emp.id,
+        sectionIds: sectionIds
+      };
+
+      return leaveState.sectionMasterInfo;
+    } catch (err) {
+      console.warn('[LEAVE] Failed to get section master info', err);
+      return null;
+    }
+  }
+
+  async function fetchLeaveStores() {
+    if (!window.currentTenantId) return [];
+    try {
+      // For SECTION_MASTER role, only show stores that contain their managed sections
+      if (window.currentRole === 'SECTION_MASTER') {
+        const masterInfo = await getSectionMasterInfo();
+        if (!masterInfo || !masterInfo.sectionIds.length) {
+          return [];
+        }
+
+        // Get sections details to find their store_ids
+        const { data: sections, error: sectionsError } = await window.sb
+          .from('sections')
+          .select('store_id')
+          .in('id', masterInfo.sectionIds)
+          .eq('tenant_id', window.currentTenantId)
+          .eq('is_active', true);
+
+        if (sectionsError) throw sectionsError;
+
+        // Get unique store IDs
+        const storeIds = [...new Set((sections || []).map(s => s.store_id).filter(Boolean))];
+        if (!storeIds.length) {
+          console.warn('[LEAVE] No stores found for managed sections');
+          return [];
+        }
+
+        // Fetch only those stores
+        const { data, error } = await window.sb
+          .from('stores')
+          .select('id, store_code, store_name, store_address')
+          .eq('tenant_id', window.currentTenantId)
+          .in('id', storeIds)
+          .order('store_name');
+
+        if (error) throw error;
+        return data || [];
+      } else {
+        // For other roles, fetch all stores
+        const { data, error } = await window.sb
+          .from('stores')
+          .select('id, store_code, store_name, store_address')
+          .eq('tenant_id', window.currentTenantId)
+          .order('store_name');
+        if (error) throw error;
+        return data || [];
+      }
+    } catch (err) {
+      console.warn('[LEAVE] stores fetch failed', err);
+      return [];
+    }
+  }
+
+  async function fetchLeaveSectionsMap() {
+    const map = new Map();
+    if (!window.currentTenantId) return map;
+    try {
+      const { data, error } = await window.sb
+        .from('sections')
+        .select('id, section_code, section_name, store_id')
+        .eq('tenant_id', window.currentTenantId)
+        .eq('is_active', true)
+        .order('section_code');
+      if (error) throw error;
+      (data || []).forEach((section) => {
+        map.set(section.id, section);
+      });
+    } catch (err) {
+      console.warn('[LEAVE] sections fetch failed', err);
+    }
+    return map;
+  }
+
+  function populateStoreOptions() {
+    const select = document.getElementById('leave-store-id');
+    if (!select) return;
+    const previous = leaveState.selectedStoreId || select.value;
+    select.innerHTML = '<option value="">Select outlet</option>';
+    leaveState.stores.forEach((store) => {
+      const option = document.createElement('option');
+      option.value = store.id;
+      option.textContent = formatStoreLabel(store);
+      select.appendChild(option);
+    });
+    const resolved = previous && leaveState.storesMap.has(previous) ? previous : '';
+    select.value = resolved;
+    leaveState.selectedStoreId = resolved;
+    if (resolved) {
+      leaveState.storeInfo = leaveState.storesMap.get(resolved) || leaveState.storeInfo;
+    }
+    select.disabled = !leaveState.stores.length;
+  }
+
+  function decorateEmployeeRecord(emp) {
+    if (!emp) return null;
+    const sectionId = emp.section_id || emp.section?.id || null;
+    const storeId = emp.store_id || emp.store?.id || null;
+    const section = emp.section || (sectionId ? leaveState.sectionsMap.get(sectionId) || null : null);
+    const store = emp.store || (storeId ? leaveState.storesMap.get(storeId) || null : null);
+    const rawEmail = typeof emp.email === 'string' ? emp.email.trim() : '';
+    const resolvedEmail = resolveEmployeeEmail(emp);
+    const bestEmail = resolvedEmail || rawEmail;
+    return {
+      ...emp,
+      section,
+      store,
+      email: bestEmail,
+      resolved_email: bestEmail || resolvedEmail || rawEmail || null
+    };
+  }
+
+  async function fetchEmployeesForStore(storeId) {
+    if (!storeId || !window.currentTenantId) return [];
+    try {
+      let employees = [];
+
+      // If role is SECTION_MASTER, only fetch employees from sections they manage
+      if (window.currentRole === 'SECTION_MASTER') {
+        const masterInfo = await getSectionMasterInfo();
+        if (!masterInfo || !masterInfo.sectionIds.length) {
+          return [];
+        }
+
+        // Fetch employees only from the sections this user manages, filtered by store
+        const { data, error } = await window.sb
+          .from('employees')
+          .select('*, section_id, store_id')
+          .eq('tenant_id', window.currentTenantId)
+          .eq('store_id', storeId)
+          .in('section_id', masterInfo.sectionIds)
+          .order('employee_code');
+
+        if (error) throw error;
+        employees = data || [];
+      } else {
+        // For other roles, fetch all employees in the store
+        const { data, error } = await window.sb
+          .from('employees')
+          .select('*, section_id, store_id')
+          .eq('tenant_id', window.currentTenantId)
+          .eq('store_id', storeId)
+          .order('employee_code');
+
+        if (error) throw error;
+        employees = data || [];
+      }
+
+      return employees.map((row) => decorateEmployeeRecord(row));
+    } catch (err) {
+      console.warn('[LEAVE] employees fetch failed', err);
+      return [];
+    }
+  }
+
+  async function handleLeaveStoreChange(storeId, options = {}) {
+    const targetId = storeId || '';
+    leaveState.selectedStoreId = targetId;
+    leaveState.storeInfo = targetId ? leaveState.storesMap.get(targetId) || leaveState.storeInfo || null : null;
+
+    if (leaveState.mode === 'EMPLOYEE' && !options.preserveEmployee) {
+      const select = document.getElementById('leave-employee-id');
+      if (select) select.value = '';
+    }
+
+    if (!targetId) {
+      leaveState.employees = [];
+      refreshEmployeeOptions();
+      if (leaveState.mode === 'EMPLOYEE' && !options.preserveEmployee) {
+        leaveState.sectionInfo = null;
+      } else if (leaveState.mode === 'SELF' && leaveState.currentEmployee?.section) {
+        leaveState.sectionInfo = leaveState.currentEmployee.section;
+      }
+      updateSectionAndStoreFields();
+      updateApplicantDetails();
+      return;
+    }
+
+    const token = ++leaveState.lastStoreRequestToken;
+    if (!leaveState.employeesByStore.has(targetId)) {
+      const rows = await fetchEmployeesForStore(targetId);
+      if (token !== leaveState.lastStoreRequestToken) return;
+      leaveState.employeesByStore.set(targetId, rows);
+    }
+    const rows = leaveState.employeesByStore.get(targetId) || [];
+    leaveState.employees = rows.map((emp) => ({ ...emp }));
+    refreshEmployeeOptions();
+    if (leaveState.mode === 'EMPLOYEE' && !options.preserveEmployee) {
+      leaveState.sectionInfo = null;
+    } else if (leaveState.mode === 'SELF' && leaveState.currentEmployee?.section) {
+      leaveState.sectionInfo = leaveState.currentEmployee.section;
+    }
+    updateSectionAndStoreFields();
+    updateApplicantDetails();
+  }
+
+  function calculateLeaveUnitsLocal(fromDate, toDate, startType, endType) {
+    if (!fromDate || !toDate) return null;
+    if (!LEAVE_DAY_TYPES.has(startType) || !LEAVE_DAY_TYPES.has(endType)) return null;
+    const start = new Date(fromDate);
+    const end = new Date(toDate);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
+    if (end.getTime() < start.getTime()) return null;
+    const diffDays = Math.floor((end.getTime() - start.getTime()) / 86400000);
+    if (diffDays === 0) {
+      if (startType === 'FULL' && endType === 'FULL') return 1;
+      if (startType === 'FIRST_HALF' && endType === 'SECOND_HALF') return 1;
+      if (startType === 'FIRST_HALF' && endType === 'FIRST_HALF') return 0.5;
+      if (startType === 'SECOND_HALF' && endType === 'SECOND_HALF') return 0.5;
+      if (startType === 'SECOND_HALF' && endType === 'FIRST_HALF') return null;
+      if (startType === 'FULL' && endType !== 'FULL') return null;
+      if (startType !== 'FULL' && endType === 'FULL') return null;
+      return 1;
+    }
+    let units = Math.max(0, diffDays - 1);
+    units += startType === 'FULL' ? 1 : 0.5;
+    units += endType === 'FULL' ? 1 : 0.5;
+    return Number(units.toFixed(2));
+  }
+
+  async function handleLeaveSubmit(event) {
+    event.preventDefault();
+    const form = event.target;
+    setLeaveMessage(null, '');
+
+    if (!window.currentTenantId) {
+      setLeaveMessage('err', 'Tenant not loaded. Please sign out and in again.');
+      return;
+    }
+
+    const storeId = leaveState.selectedStoreId || '';
+    if (!storeId) {
+      setLeaveMessage('err', 'Select an outlet before submitting leave.');
+      return;
+    }
+    const storeInfo = leaveState.storeInfo || leaveState.storesMap.get(storeId) || null;
+    if (!storeInfo) {
+      setLeaveMessage('err', 'Unable to determine the outlet details for this request.');
+      return;
+    }
+    leaveState.storeInfo = storeInfo;
+
+    if (!leaveState.sectionInfo?.id) {
+      setLeaveMessage('err', 'Unable to determine the employee section for this leave request.');
+      return;
+    }
+
+    const ack = document.getElementById('leave-ack');
+    if (!ack?.checked) {
+      setLeaveMessage('err', 'Please acknowledge the statement before submitting.');
+      return;
+    }
+
+    const leaveTypeRadio = document.querySelector('input[name="leave-type-code"]:checked');
+    const leaveTypeCode = leaveTypeRadio?.value || leaveState.selectedLeaveTypeCode || '';
+    const leaveTypeId = leaveTypeRadio?.dataset.leaveTypeId || leaveState.selectedLeaveTypeId || '';
+    if (leaveTypeRadio?.value) {
+      leaveState.selectedLeaveTypeCode = leaveTypeRadio.value;
+    }
+    if (leaveTypeRadio?.dataset.leaveTypeId) {
+      leaveState.selectedLeaveTypeId = leaveTypeRadio.dataset.leaveTypeId;
+    }
+    if (!leaveTypeCode && !leaveTypeId) {
+      setLeaveMessage('err', 'Select a leave type.');
+      return;
+    }
+
+    const startDate = document.getElementById('leave-start-date')?.value || '';
+    const endDate = document.getElementById('leave-end-date')?.value || '';
+    const startType = document.querySelector('input[name="leave-start-type"]:checked')?.value || 'FULL';
+    const endType = document.querySelector('input[name="leave-end-type"]:checked')?.value || 'FULL';
+    const units = calculateLeaveUnitsLocal(startDate, endDate, startType, endType);
+    if (!units) {
+      setLeaveMessage('err', 'Please review the leave dates and day types.');
+      return;
+    }
+
+    let requestorEmployeeId = null;
+    if (leaveState.mode === 'EMPLOYEE') {
+      requestorEmployeeId = document.getElementById('leave-employee-id')?.value || '';
+      if (!requestorEmployeeId) {
+        setLeaveMessage('err', 'Select an employee to submit on their behalf.');
+        return;
+      }
+    } else if (!leaveState.currentEmployee?.id) {
+      setLeaveMessage('err', 'Unable to locate your employee record. Contact the administrator.');
+      return;
+    }
+
+    const responsible = document.getElementById('leave-responsible')?.value?.trim() || null;
+    const reason = document.getElementById('leave-reason')?.value?.trim() || null;
+
+    const submitBtn = document.getElementById('leave-submit');
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.dataset.originalText = submitBtn.textContent || '';
+      submitBtn.textContent = 'Submitting...';
+    }
+
+    try {
+      const payload = {
+        mode: leaveState.mode,
+        store_id: storeId,
+        section_id: leaveState.sectionInfo.id,
+        leave_type_code: leaveTypeCode,
+        from_date: startDate,
+        to_date: endDate,
+        start_day_type: startType,
+        end_day_type: endType,
+        responsible_contact: responsible,
+        reason,
+        attachment_url: null,
+        ack_confirmed: true
+      };
+      if (leaveState.currentEmployee?.id) {
+        payload.submitted_by_employee_id = leaveState.currentEmployee.id;
+        console.log('[LEAVE] Using currentEmployee.id:', leaveState.currentEmployee.id);
+      } else {
+        console.warn('[LEAVE] No currentEmployee.id available!');
+      }
+      if (leaveTypeId) {
+        payload.leave_type_id = leaveTypeId;
+      }
+      if (leaveState.mode === 'EMPLOYEE') {
+        payload.requestor_employee_id = requestorEmployeeId;
+      }
+
+      console.log('[LEAVE] Submitting payload:', payload);
+      const { data, error } = await window.sb.functions.invoke('submit_leave', { body: payload });
+      if (error) throw new Error(error.message || 'Leave submission failed.');
+      if (!data?.success) throw new Error(data?.details || data?.error || 'Leave submission failed.');
+
+      const successText = leaveState.mode === 'SELF'
+        ? 'Leave request sent to reporting manager for approval.'
+        : 'Leave recorded successfully for the employee.';
+      setLeaveMessage('ok', `${successText} (${data.status})`);
+
+      document.getElementById('leave-start-date').value = '';
+      document.getElementById('leave-end-date').value = '';
+      document.getElementById('leave-responsible').value = '';
+      document.getElementById('leave-reason').value = '';
+      document.getElementById('leave-ack').checked = false;
+      if (leaveState.mode === 'EMPLOYEE') {
+        document.getElementById('leave-employee-id').value = '';
+      }
+      updateLeaveDurationDisplay();
+      updateApplicantDetails();
+    } catch (err) {
+      console.error('[LEAVE] submit failed', err);
+      setLeaveMessage('err', err?.message || 'Leave submission failed.');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = submitBtn.dataset.originalText || (leaveState.mode === 'SELF' ? 'Send for Approval' : 'Submit Leave');
+        delete submitBtn.dataset.originalText;
+      }
+    }
+  }
+
+  function initLeaveForm() {
+    const form = document.getElementById('leave-application-form');
+    if (!form) return;
+    initializeLeaveFormDefaults();
+    populateLeaveTypes();
+    populateStoreOptions();
+    refreshEmployeeOptions();
+    updateSectionAndStoreFields();
+    updateLeaveMode(leaveState.mode);
+    updateLeaveDurationDisplay();
+
+    form.addEventListener('submit', handleLeaveSubmit);
+    const storeSelect = document.getElementById('leave-store-id');
+    if (storeSelect) {
+      storeSelect.addEventListener('change', (evt) => {
+        handleLeaveStoreChange(evt.target.value).catch(err => {
+          console.warn('[LEAVE] store change failed', err);
+        });
+      });
+    }
+    form.querySelectorAll('input[name="leave-mode"]').forEach((radio) => {
+      radio.addEventListener('change', (evt) => {
+        if (evt.target.checked) {
+          updateLeaveMode(evt.target.value);
+        }
+      });
+    });
+    document.getElementById('leave-employee-id')?.addEventListener('change', updateApplicantDetails);
+    ['leave-start-date', 'leave-end-date'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('change', updateLeaveDurationDisplay);
+    });
+    form.querySelectorAll('input[name="leave-start-type"], input[name="leave-end-type"]').forEach((input) => {
+      input.addEventListener('change', updateLeaveDurationDisplay);
+    });
+  }
+
+  async function fetchManagerAssignments() {
+    if (!leaveState.currentEmployee?.id || !window.currentTenantId) return [];
+    try {
+      const { data, error } = await window.sb
+        .from('reporting_managers')
+        .select('scope, section_id, store_id')
+        .eq('tenant_id', window.currentTenantId)
+        .eq('manager_employee_id', leaveState.currentEmployee.id)
+        .eq('active', true);
+      if (error) throw error;
+      return data || [];
+    } catch (err) {
+      console.warn('[LEAVE] reporting manager assignments fetch failed', err);
+      return [];
+    }
+  }
+
+  function matchesAssignments(request) {
+    if (!leaveState.assignments?.length) return false;
+    if (leaveState.assignments.some(a => a.scope === 'TENANT')) return true;
+    if (leaveState.assignments.some(a => a.scope === 'STORE' && a.store_id && a.store_id === request.store_id)) return true;
+    if (leaveState.assignments.some(a => a.scope === 'SECTION' && a.section_id && a.section_id === request.section_id)) return true;
+    return false;
+  }
+
+  async function loadPendingLeaves(showSpinner = false) {
+    if (!window.currentTenantId) return;
+    if (showSpinner) {
+      setApprovalsMessage(null, 'Refreshing pending requests...');
+    }
+    try {
+      const { data, error } = await window.sb
+        .from('leave_requests')
+        .select(`
+          id,
+          from_date,
+          to_date,
+          start_day_type,
+          end_day_type,
+          computed_units,
+          reason,
+          section_id,
+          store_id,
+          leave_type:leave_type_id ( id, name, code ),
+          requestor:requestor_employee_id ( id, full_name, employee_code, email )
+        `)
+        .eq('tenant_id', window.currentTenantId)
+        .eq('status', 'PENDING')
+        .order('from_date', { ascending: true });
+      if (error) throw error;
+      let rows = data || [];
+      if (!(['ADMIN', 'SUPERADMIN'].includes(window.currentRole))) {
+        rows = rows.filter(matchesAssignments);
+      }
+      leaveState.pendingRequests = rows;
+      renderPendingLeaves();
+      if (showSpinner) {
+        setApprovalsMessage(null, '');
+      }
+    } catch (err) {
+      console.error('[LEAVE] pending fetch failed', err);
+      setApprovalsMessage('err', err?.message || 'Failed to load pending leaves.');
+    }
+  }
+
+  function renderPendingLeaves() {
+    const tbody = document.getElementById('leave-approvals-body');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    if (!leaveState.pendingRequests.length) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 6;
+      cell.style.textAlign = 'center';
+      cell.style.padding = '18px';
+      cell.style.color = 'var(--muted)';
+      cell.textContent = 'No pending requests.';
+      row.appendChild(cell);
+      tbody.appendChild(row);
+      return;
+    }
+
+    leaveState.pendingRequests.forEach((request) => {
+      const tr = document.createElement('tr');
+      const employeeLabel = request.requestor
+        ? `${request.requestor.full_name || 'Employee'}${request.requestor.employee_code ? ` (${request.requestor.employee_code})` : ''}`
+        : 'Employee';
+      const leaveTypeName = request.leave_type?.name || request.leave_type?.code || 'Leave';
+      const dateSummary = `${request.from_date} (${request.start_day_type}) → ${request.to_date} (${request.end_day_type})`;
+      const reason = request.reason || '—';
+
+      const employeeCell = document.createElement('td');
+      employeeCell.textContent = employeeLabel;
+
+      const typeCell = document.createElement('td');
+      typeCell.textContent = leaveTypeName;
+
+      const dateCell = document.createElement('td');
+      dateCell.textContent = dateSummary;
+
+      const unitsCell = document.createElement('td');
+      unitsCell.textContent = request.computed_units != null ? request.computed_units.toString() : '';
+
+      const reasonCell = document.createElement('td');
+      reasonCell.textContent = reason;
+
+      const actionsCell = document.createElement('td');
+      const actionsWrap = document.createElement('div');
+      actionsWrap.style.display = 'flex';
+      actionsWrap.style.gap = '8px';
+      actionsWrap.style.flexWrap = 'wrap';
+      actionsWrap.innerHTML = `
+        <button class="btn btn-success" type="button" data-action="APPROVE" data-request-id="${request.id}">Approve</button>
+        <button class="btn btn-danger" type="button" data-action="REJECT" data-request-id="${request.id}">Reject</button>
+      `;
+      actionsCell.appendChild(actionsWrap);
+
+      tr.appendChild(employeeCell);
+      tr.appendChild(typeCell);
+      tr.appendChild(dateCell);
+      tr.appendChild(unitsCell);
+      tr.appendChild(reasonCell);
+      tr.appendChild(actionsCell);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function setupApprovals() {
+    const refreshBtn = document.getElementById('leave-approvals-refresh');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', () => loadPendingLeaves(true));
+    }
+    const table = document.getElementById('leave-approvals-table');
+    if (table) {
+      table.addEventListener('click', async (event) => {
+        const btn = event.target.closest('button[data-action]');
+        if (!btn) return;
+        const requestId = btn.getAttribute('data-request-id');
+        const action = btn.getAttribute('data-action');
+        if (!requestId || !action) return;
+        let note = null;
+        if (action === 'REJECT') {
+          note = prompt('Add a note for the employee (optional):') || null;
+        }
+        const originalText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = action === 'APPROVE' ? 'Approving...' : 'Rejecting...';
+        try {
+          await decideLeave(requestId, action, note);
+          await loadPendingLeaves();
+          setApprovalsMessage('ok', action === 'APPROVE' ? 'Leave approved successfully.' : 'Leave rejected successfully.');
+        } catch (err) {
+          console.error('[LEAVE] decision failed', err);
+          setApprovalsMessage('err', err?.message || 'Unable to update leave request.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = originalText;
+        }
+      });
+    }
+  }
+
+  async function decideLeave(requestId, decision, note) {
+    const payload = {
+      request_id: requestId,
+      decision: decision === 'APPROVE' ? 'APPROVE' : 'REJECT',
+      decision_note: note || null
+    };
+    const { data, error } = await window.sb.functions.invoke('decide_leave', { body: payload });
+    if (error) throw new Error(error.message || 'Decision failed.');
+    if (!data?.success) throw new Error(data?.details || data?.error || 'Decision failed.');
+  }
+
+  async function initLeaveManagement() {
+    if (leaveManagementInitialized) return;
+    leaveManagementInitialized = true;
+
+    const spinner = document.getElementById('leave-loading-spinner');
+    const leaveCard = document.getElementById('leave-application-card');
+    const approvalsCard = document.getElementById('leave-approvals-card');
+
+    try {
+      // Show spinner
+      if (spinner) spinner.style.display = 'flex';
+      if (leaveCard) leaveCard.style.display = 'none';
+      if (approvalsCard) approvalsCard.style.display = 'none';
+
+      const role = window.currentRole;
+      const canFileLeave = ['SECTION_MASTER', 'ADMIN', 'SUPERADMIN'].includes(role);
+      const canApproveLeave = ['REPORTING_MANAGER', 'ADMIN', 'SUPERADMIN'].includes(role);
+
+      if (!canFileLeave && !canApproveLeave) {
+        // Hide spinner and show message for unauthorized users
+        if (spinner) spinner.style.display = 'none';
+        return;
+      }
+
+      // Fetch all required data
+      leaveState.sectionsMap = await fetchLeaveSectionsMap();
+      leaveState.stores = await fetchLeaveStores();
+      leaveState.storesMap = new Map((leaveState.stores || []).map(store => [store.id, store]));
+      leaveState.employeesByStore = new Map();
+
+      const currentRecord = await fetchCurrentEmployeeRecord();
+      leaveState.currentEmployee = currentRecord ? currentRecord : null;
+      leaveState.leaveTypes = await fetchLeaveTypes();
+      populateLeaveTypes();
+
+      if (canFileLeave) {
+        initLeaveForm();
+      }
+
+      if (canApproveLeave) {
+        if (['ADMIN', 'SUPERADMIN'].includes(role)) {
+          leaveState.assignments = [{ scope: 'TENANT' }];
+        } else {
+          leaveState.assignments = await fetchManagerAssignments();
+        }
+        setupApprovals();
+        await loadPendingLeaves();
+      }
+
+      // Hide spinner and show appropriate cards
+      if (spinner) spinner.style.display = 'none';
+
+      if (canFileLeave && leaveCard) {
+        leaveCard.style.display = 'block';
+      }
+
+      if (canApproveLeave && approvalsCard) {
+        approvalsCard.style.display = 'block';
+      }
+
+      console.log('[LEAVE] Leave management initialized successfully');
+    } catch (error) {
+      console.error('[LEAVE] Initialization error:', error);
+      // Hide spinner on error
+      if (spinner) spinner.style.display = 'none';
+
+      // Show error message
+      const errorDiv = document.createElement('div');
+      errorDiv.style.cssText = 'text-align: center; padding: 40px; color: #ef4444;';
+      errorDiv.innerHTML = `
+        <div style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">Failed to load Leave Management</div>
+        <div style="font-size: 14px; opacity: 0.8;">${error.message || 'An unexpected error occurred'}</div>
+        <button onclick="location.reload()" style="margin-top: 20px; padding: 10px 20px; background: #3b82f6; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Reload Page</button>
+      `;
+
+      const leavePanel = document.getElementById('tab-panel-leave');
+      if (leavePanel) {
+        leavePanel.innerHTML = '';
+        leavePanel.appendChild(errorDiv);
+      }
+    }
+  }
+  </script>
+</body>
+</html>

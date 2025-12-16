@@ -1,0 +1,913 @@
+
+:root{
+  --bg:#0b0f1a;
+  --card:#0f1526;
+  --muted:#9fb0c9;
+  --text:#e8eef9;
+  --primary:#6aa6ff;
+  --primary-2:#8ce6ff;
+  --accent:#ffc773;
+  --success:#58d68d;
+  --danger:#ff7b7b;
+  --radius:18px;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --glass:rgba(255,255,255,.06);
+}
+
+html {
+    height: unset !important;
+}
+
+*{box-sizing:border-box}
+/*html,body{height:100%}*/
+body{
+  margin:0;
+  font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji";
+  color:var(--text);
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(108,145,255,.25), transparent 60%),
+    radial-gradient(900px 500px at -10% 0%, rgba(73,217,255,.18), transparent 60%),
+    linear-gradient(180deg, #060a12 0%, var(--bg) 35%);
+}
+
+.container{max-width:1120px;margin:0 auto;padding:28px 20px 80px}
+
+header.appbar{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  padding:12px 0 18px;border-bottom:1px solid rgba(255,255,255,.08)
+}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.4px;text-decoration:none;color:var(--text)}
+.brand-mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:18px;font-weight:800;
+  color:#0a0d16;background:linear-gradient(135deg,var(--primary),var(--primary-2));box-shadow:0 6px 18px rgba(98,158,255,.6)}
+.nav a{color:var(--muted);text-decoration:none;margin:0 10px;font-weight:600}
+.nav a:hover{color:var(--text)}
+
+.main{display:grid;gap:22px;margin-top:26px}
+.card{
+  position:relative;border-radius:var(--radius);
+  background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.12); box-shadow:var(--shadow); overflow:hidden
+}
+.card .inner{padding:26px 24px;display:grid;gap:18px}
+.card .title{font-size:14px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;cursor:pointer;
+  padding:12px 16px;border-radius:12px;font-weight:800;letter-spacing:.3px;border:1px solid rgba(255,255,255,.18);
+  background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.04)); color:var(--text);
+  transition:transform .08s ease, filter .2s ease, box-shadow .2s ease}
+.btn:hover{filter:brightness(1.08);box-shadow:0 10px 22px rgba(0,0,0,.35)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{color:#0a0e19;background:linear-gradient(135deg, var(--primary), var(--primary-2));border-color:rgba(120,163,255,.55)}
+.btn-danger{background:linear-gradient(135deg, #ff9a9a, #ff7b7b); color:#0a0e19}
+
+.row{display:grid;gap:16px}
+@media(min-width:820px){.row.cols-2{grid-template-columns:repeat(2,1fr)} .row.cols-3{grid-template-columns:repeat(3,1fr)}}
+
+label{font-weight:700;color:#d6e2fb;font-size:13px;letter-spacing:.2px}
+input,select{
+  width:100%; padding:12px 14px;border-radius:12px; font-weight:600; letter-spacing:.2px;
+  background:rgba(255,255,255,.04); color:var(--text); border:1px solid rgba(255,255,255,.14);
+  box-shadow: inset 0 1px 1px rgba(0,0,0,.12);
+}
+input::placeholder{color:#b8c7e4}
+.helper{color:var(--muted);font-size:13px}
+hr.div{border:none;border-top:1px solid rgba(255,255,255,.1);margin:6px 0}
+
+.table-wrap{overflow:auto;border-radius:14px;border:1px solid rgba(255,255,255,.12)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
+thead th{position:sticky;top:0;background:rgba(255,255,255,.06);backdrop-filter: blur(6px)}
+
+.notice{padding:12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#dfe9ff}
+.notice.ok{border-color:rgba(100,220,180,.45)}
+.notice.err{border-color:rgba(255,120,120,.45)}
+
+footer{color:var(--muted);text-align:center;margin-top:24px;font-size:13px}
+
+/* overlay used by your app */
+#authOverlay{position:fixed;inset:0;background:rgba(20,16,40,.75);display:none;align-items:center;justify-content:center;z-index:9999}
+#authOverlay .auth-ovl-card{width:min(680px,90vw);background:#fff;color:#1f1f2b;border-radius:16px;padding:24px 24px 18px;box-shadow:0 10px 40px rgba(0,0,0,.25);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif}
+#authOverlay h2{margin:0 0 10px;font-size:20px}
+#authOverlay ol{margin:.3rem 0 0 1rem}
+#authOverlay li{margin:.25rem 0}
+
+.btn-secondary{
+  background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+  border-color:rgba(255,255,255,.18);
+}
+.btn-success{
+  color:#0a0e19;
+  background:linear-gradient(135deg, #58d68d, #6ee7a8);
+  border-color:rgba(100,220,180,.45);
+      align-self: center;
+}
+.data-grid{
+  overflow:auto; border:1px solid rgba(255,255,255,.12);
+  border-radius:12px; padding:8px; min-height:80px;
+}
+.admin-tab{ margin-top:10px; }
+
+.nav a {
+  transition: opacity 0.2s ease;
+}
+
+.nav a[style*="display: none"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Add this to your theme.css file or in a <style> tag on each page */
+
+/* Force consistent scrollbar to prevent layout shift */
+html {
+  overflow-y: scroll; /* Always show vertical scrollbar */
+  scroll-behavior: smooth;
+}
+
+/* Ensure consistent box model across all pages */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* Consistent body styling across all pages */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  /* Prevent font shifts during loading */
+  font-display: swap;
+}
+
+/* Consistent container styling */
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 20px 80px;
+  /* Ensure minimum height to prevent layout shifts */
+  min-height: calc(100vh - 56px); /* Adjust based on your header height */
+}
+
+/* Consistent header styling across all pages */
+.appbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 10px 0 20px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  /* Prevent layout shift during font loading */
+  min-height: 56px; /* Set a consistent minimum height */
+}
+
+/* Ensure consistent brand styling */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0a0d16;
+  background: linear-gradient(135deg, var(--primary, #6aa6ff), var(--primary-2, #8ce6ff));
+  box-shadow: 0 6px 18px rgba(98,158,255,.6);
+  /* Prevent any potential shifting */
+  flex-shrink: 0;
+}
+
+/* Consistent navigation styling */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.nav a {
+  color: var(--muted, #9fb0c9);
+  text-decoration: none;
+  margin: 0 10px;
+  font-weight: 600;
+  padding: 8px 0; /* Add padding to prevent shift on hover */
+  transition: color 0.2s ease;
+}
+
+.nav a:hover {
+  color: var(--text, #e8eef9);
+}
+
+/* For pages that don't have CSS variables defined */
+:root {
+  --bg: #0b0f1a;
+  --card: #0f1526;
+  --muted: #9fb0c9;
+  --text: #e8eef9;
+  --primary: #6aa6ff;
+  --primary-2: #8ce6ff;
+  --accent: #ffc773;
+  --success: #58d68d;
+  --danger: #ff7b7b;
+}
+
+/* Prevent cumulative layout shift (CLS) */
+header {
+  contain: layout style;
+}
+
+/* Ensure consistent header positioning across all pages */
+header.appbar {
+  position: relative;
+  z-index: 100;
+  width: 100%;
+}
+
+/* For mobile responsiveness - ensure consistent behavior */
+@media (max-width: 768px) {
+  .container {
+    padding: 20px 16px 60px;
+  }
+  
+  .appbar {
+    padding: 8px 0 16px;
+    min-height: 48px;
+  }
+  
+  .nav {
+    width: 100%;
+    justify-content: center;
+    margin-top: 8px;
+  }
+}
+
+/* Hide restricted navigation links by default */
+.nav a[href="admin.html"],
+.nav a[href="section.html"] {
+  display: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+/* Show them when explicitly enabled */
+.nav a[href="admin.html"].show,
+.nav a[href="section.html"].show {
+  display: inline;
+  opacity: 1;
+}
+
+/* Ensure login and unrestricted links are always visible */
+.nav a[href="login.html"],
+.nav a[href="home.html"],
+.nav a[href="pricing.html"] {
+  display: inline;
+  opacity: 1;
+}
+
+.nav a[href="admin.html"],
+.nav a[href="section.html"] {
+  display: none !important;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+/* Show when explicitly enabled with .show class */
+.nav a[href="admin.html"].show,
+.nav a[href="section.html"].show {
+  display: inline !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Always show unrestricted links */
+.nav a[href="login.html"],
+.nav a[href="home.html"],
+.nav a[href="pricing.html"] {
+  display: inline !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Ensure navigation links are properly styled */
+.nav a {
+  color: var(--muted, #9fb0c9);
+  text-decoration: none;
+  margin: 0 10px;
+  font-weight: 600;
+  padding: 8px 0;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.nav a:hover {
+  color: var(--text, #e8eef9);
+}
+
+/* Debug helper - add this temporarily to see what's happening */
+.nav a[data-debug="true"] {
+  border: 1px solid red !important;
+}
+
+/* Mobile responsive navigation */
+@media (max-width: 768px) {
+  .nav {
+    width: 100%;
+    justify-content: center;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  
+  .nav a.show {
+    display: inline !important;
+  }
+}
+
+.hidden { display: none !important; }
+
+.loading-state {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+.loading-state .spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top: 2px solid var(--primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.grid-host {
+  margin-top: 10px;
+  overflow-x: auto;
+  overflow-y: visible;
+  width: 100%;
+  max-width: 100vw;
+  /*border-radius: 12px;*/
+  /*border: 1px solid rgba(255,255,255,.12);*/
+}
+
+/* Better table styling for shift grid */
+#shift-grid-container {
+  overflow-x: auto;
+  overflow-y: visible;
+  width: 100%;
+  max-width: calc(100vw - 40px); /* Account for page padding */
+}
+
+#shift-grid-container table {
+  min-width: 800px; /* Ensure minimum width for readability */
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+#shift-grid-container table th,
+#shift-grid-container table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  white-space: nowrap;
+  min-width: 80px;
+}
+
+#shift-grid-container table th:first-child,
+#shift-grid-container table td:first-child {
+  min-width: 120px; /* Employee code column */
+  position: sticky;
+  left: 0;
+  background: var(--card);
+  z-index: 2;
+}
+
+#shift-grid-container table th:nth-child(2),
+#shift-grid-container table td:nth-child(2) {
+  /*min-width: 180px; */
+  position: sticky;
+  left: 120px;
+  /*background: var(--card);*/
+  z-index: 2;
+}
+
+#shift-grid-container table th {
+  background: rgba(255,255,255,.06);
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .container {
+    padding: 20px 10px;
+  }
+  
+  #shift-grid-container {
+    max-width: calc(100vw - 20px);
+  }
+  
+  .toolbar {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .toolbar .field {
+    min-width: auto;
+    width: 100%;
+  }
+}
+
+/* Fix for monthly assignments table */
+#monthlyAssignmentsTable {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+#monthlyAssignmentsTable table {
+  min-width: 600px;
+  width: 100%;
+}
+
+/* Ensure proper scrolling for the roster table */
+.roster-wrap {
+  overflow: auto;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 12px;
+  max-width: 100%;
+  max-height: 70vh;
+}
+
+.roster-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.92rem;
+  min-width: 800px; /* Minimum width to prevent cramping */
+}
+
+/* --- User indicator (top-right) --- */
+#user-indicator {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 9999;
+  font-family: inherit;
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid #1f2937;
+  padding: 8px 12px;
+  border-radius: 999px;
+  box-shadow: 0 4px 18px rgba(0,0,0,.18);
+  cursor: pointer;
+  user-select: none;
+}
+
+.user-chip .avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #334155;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+}
+
+.user-chip .meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.user-chip .meta .email {
+  font-size: 12px;
+  color: #cbd5e1;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-chip .meta .role {
+  font-size: 11px;
+  color: #93c5fd;
+}
+
+/* dropdown */
+.user-menu {
+  position: absolute;
+  right: 0;
+  margin-top: 8px;
+  min-width: 240px;
+  background: #0b1220;
+  border: 1px solid #1f2937;
+  border-radius: 12px;
+  padding: 8px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.35);
+  display: none;
+}
+
+.user-menu.open { display: block; }
+
+.user-menu .item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  color: #e2e8f0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.user-menu .item:hover {
+  background: #111827;
+}
+
+.user-menu .muted {
+  color: #9ca3af;
+  cursor: default;
+}
+
+@media (max-width: 540px) {
+  .user-chip .meta .email { max-width: 140px; }
+}
+
+/* === Weekly roster grid: normalize select sizes === */
+.roster-grid .shift-cell select,
+.roster-grid select,
+.grid-roster select {
+  width: 100%;           /* take full cell width */
+  height: 40px;          /* consistent height */
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+
+/* Ensure all day cells get equal width */
+.roster-grid .row,
+.grid-roster .row {
+  display: grid;
+  grid-template-columns: 240px repeat(7, 1fr); /* 1st col = employee name; 7 day columns */
+  gap: 12px;
+}
+
+/* If your first day cell looked narrower, force equal basis */
+.roster-grid .cell,
+.grid-roster .cell {
+  min-width: 120px;
+}
+.roster-grid .cell select,
+.grid-roster .cell select {
+  flex: 1 1 0;
+}
+
+/* === Monthly saved shifts grid === */
+.monthly-grid table,
+#monthly-grid table,
+#monthly-table {
+  width: 100%;
+  border-collapse: collapse;          /* true grid lines */
+}
+
+.monthly-grid th,
+.monthly-grid td,
+#monthly-grid th,
+#monthly-grid td,
+#monthly-table th,
+#monthly-table td {
+  border: 1px solid rgba(255,255,255,0.10);  /* gridlines */
+  padding: 10px 12px;
+  vertical-align: middle;
+}
+
+/* Header styling */
+.monthly-grid thead th,
+#monthly-grid thead th,
+#monthly-table thead th {
+  background: rgba(255,255,255,0.06);
+  font-weight: 600;
+}
+
+/* Zebra rows for readability */
+.monthly-grid tbody tr:nth-child(even),
+#monthly-grid tbody tr:nth-child(even),
+#monthly-table tbody tr:nth-child(even) {
+  background: rgba(255,255,255,0.03);
+}
+
+/* Make first column (employee) visually separated and sticky */
+.monthly-grid td:first-child,
+.monthly-grid th:first-child,
+#monthly-grid td:first-child,
+#monthly-grid th:first-child,
+#monthly-table td:first-child,
+#monthly-table th:first-child {
+  position: sticky;
+  left: 0;
+  background: rgba(0,0,0,0.25);       /* matches dark theme */
+  backdrop-filter: blur(2px);
+  z-index: 1;                         /* keep above scroll content */
+  min-width: 240px;                   /* readable name column */
+}
+
+/* When monthly rows are rendered as divs with cells */
+.monthly-grid .monthly-row,
+#monthly-grid .monthly-row {
+  display: grid;
+  grid-template-columns: 240px repeat(31, minmax(34px, 1fr)); /* adjust 31->days in month if needed */
+}
+
+.monthly-grid .monthly-row > .cell,
+#monthly-grid .monthly-row > .cell {
+  border-left: 1px solid rgba(255,255,255,0.16);
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.monthly-grid .monthly-row > .cell:first-child,
+#monthly-grid .monthly-row > .cell:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: rgba(12,14,20,0.85);
+  border-left: none;
+  border-right: 1px solid rgba(255,255,255,0.22);
+  justify-content: flex-start;
+  padding-left: 12px;
+}
+
+/* Let the monthly grid scroll horizontally instead of clipping */
+.monthly-grid {
+  overflow-x: auto;                 /* enable scroll */
+  overflow-y: visible;              /* avoid vertical clipping of sticky cell */
+  -webkit-overflow-scrolling: touch;
+}
+
+/* If your table sits directly inside the card, make sure the wrapper can scroll */
+.card .inner {
+  overflow: visible;                /* don't clip sticky column */
+}
+
+/* Table should be allowed to be wider than the container */
+.monthly-grid table,
+#monthly-table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  table-layout: fixed;              /* consistent column widths */
+  width: max-content;               /* grow to content width */
+  min-width: 100%;                  /* but at least fill container */
+}
+
+/* Day columns: fixed narrow width so total width is predictable */
+.monthly-grid th:not(:first-child),
+.monthly-grid td:not(:first-child),
+#monthly-table th:not(:first-child),
+#monthly-table td:not(:first-child) {
+  width: 44px;                      /* tweak if you want tighter/wider cells */
+}
+
+/* Sticky first column needs its own background & stacking so it doesn't get cut */
+.monthly-grid th:first-child,
+.monthly-grid td:first-child,
+#monthly-table th:first-child,
+#monthly-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;                       /* above scrolling cells */
+  background: rgba(12,14,20,0.92);
+  min-width: 240px;                 /* keep names readable */
+  border-right: 1px solid rgba(255,255,255,0.22) !important;
+}
+
+/* Keep the gridlines you liked */
+.monthly-grid th,
+.monthly-grid td,
+#monthly-table th,
+#monthly-table td {
+  border-left: 1px solid rgba(255,255,255,0.16) !important;
+  border-bottom: 1px solid rgba(255,255,255,0.12) !important;
+  padding: 10px 12px;
+}
+
+/* ============================================
+   Monthly saved shifts — stable, scrollable grid
+   ============================================ */
+
+/* 1) The scroller: never crop; allow horizontal scroll */
+.monthly-grid {
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  -webkit-overflow-scrolling: touch;
+  background: transparent; /* avoid gradient masks over cells */
+}
+
+/* 2) Table sizing: no clipping, fixed column widths, crisp borders */
+.monthly-grid table,
+#monthly-table {
+  border-collapse: separate !important;   /* needed for vertical borders */
+  border-spacing: 0 !important;
+  table-layout: fixed !important;
+  width: max-content !important;          /* grow to content */
+  min-width: 100%;
+}
+
+/* 3) Base cell styling + gridlines */
+.monthly-grid th,
+.monthly-grid td,
+#monthly-table th,
+#monthly-table td {
+  padding: 10px 12px;
+  min-height: 38px;
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  border-left: 1px solid rgba(255,255,255,0.16) !important;   /* vertical */
+  border-bottom: 1px solid rgba(255,255,255,0.14) !important; /* horizontal */
+}
+
+/* 4) Header row: stick to top only (not to left) */
+.monthly-grid thead th,
+#monthly-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;                                     /* above body cells */
+  background: rgba(20,24,32,0.96) !important;     /* solid bg (no blur) */
+  font-weight: 600;
+}
+
+/* 5) First column: stick to left with solid bg, correct z-order */
+.monthly-grid th:first-child,
+.monthly-grid td:first-child,
+#monthly-table th:first-child,
+#monthly-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 6;                                     /* above header row cells */
+  background: rgba(20,24,32,0.96) !important;     /* no backdrop-filter */
+  border-right: 1px solid rgba(255,255,255,0.22) !important;
+  border-left: none !important;
+  min-width: 240px;
+  white-space: normal; /* allow 2-line names */
+}
+
+/* 6) Avoid overlapped header text (e.g., “Employe2”) */
+.monthly-grid thead th:first-child,
+#monthly-table thead th:first-child {
+  left: 0;             /* pin only first header cell to the left */
+}
+.monthly-grid thead th:not(:first-child),
+#monthly-table thead th:not(:first-child) {
+  left: auto;          /* ensure others don’t stack on the first */
+}
+
+/* 7) Final touches */
+.monthly-grid th:last-child,
+.monthly-grid td:last-child,
+#monthly-table th:last-child,
+#monthly-table td:last-child {
+  border-right: 1px solid rgba(255,255,255,0.16) !important;
+}
+.monthly-grid tbody tr:nth-child(even),
+#monthly-table tbody tr:nth-child(even) {
+  background: rgba(255,255,255,0.03);
+}
+
+/* Optional: narrow day cells for more columns on screen */
+.monthly-grid th:not(:first-child),
+.monthly-grid td:not(:first-child),
+#monthly-table th:not(:first-child),
+#monthly-table td:not(:first-child) {
+  width: 44px; /* tweak 40–52px to taste */
+}
+
+/* Logged-in chip (header) */
+.auth-chip {
+  margin-left: auto;              /* push to far right */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.14);
+  padding: 6px 10px;
+  border-radius: 999px;
+  line-height: 1;
+}
+.auth-chip .dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #16a34a;                     /* green */
+  box-shadow: 0 0 0 2px rgba(22,163,74,0.25);
+}
+.auth-chip .avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-weight: 700; font-size: 0.85rem;
+  background: linear-gradient(180deg, rgba(106,166,255,.2), rgba(140,230,255,.15));
+  border: 1px solid rgba(255,255,255,0.18);
+}
+.auth-chip .who { display: flex; flex-direction: column; }
+.auth-chip .label { font-size: 0.78rem; color: var(--muted); }
+.auth-chip .name { font-size: 0.82rem; color: var(--text); }
+
+/* Clean auth chip */
+.auth-chip{
+  margin-left:auto; display:flex; align-items:center; gap:10px;
+  background: rgba(255,255,255,0.05);
+  padding:6px 10px; border-radius:999px;
+  border:1px solid rgba(255,255,255,0.12);
+}
+
+.auth-chip .avatar{
+  position:relative; width:28px; height:28px; border-radius:50%;
+  display:grid; place-items:center; font-weight:700; font-size:.85rem;
+  background: rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.18);
+}
+
+.auth-chip .avatar .status{
+  position:absolute; right:-2px; bottom:-2px; width:10px; height:10px;
+  border-radius:50%; background:#16a34a; box-shadow:0 0 0 2px rgba(12,14,20,.9);
+}
+
+.auth-chip .auth-name{
+  font-size:.9rem; font-weight:600; color:var(--text);
+  opacity:.9;
+}
+
+/* App header: brand left, nav + chip on the right */
+.appbar{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+/* push nav to the right edge */
+.appbar .nav{
+  margin-left:auto;          /* <<< this moves nav to the right */
+  display:flex;
+  align-items:center;
+}
+
+/* keep the chip just to the right of the nav */
+.appbar .auth-chip{
+  margin-left:10px;          /* small gap from nav */
+}
+
+/* if hidden attr is present, force-hide */
+.auth-chip[hidden] { display: none !important; }
+
+.auth-chip .auth-name{
+  max-width: 220px;  text-overflow: ellipsis; white-space: nowrap;
+}
+
+.auth-logout-btn{
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  margin-left: 4px;
+}
+
+.auth-logout-btn:hover{
+  background: rgba(255, 123, 123, 0.15);
+  color: var(--danger);
+}
+
+.auth-logout-btn:active{
+  transform: scale(0.95);
+}
+
+@media (max-width: 480px){
+  .auth-chip .auth-name{ max-width: 140px; }
+}
